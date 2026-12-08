@@ -27,7 +27,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-[rgba(30,130,255,0.12)] bg-[rgba(2,8,23,0.82)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Logo />
+        <Logo priority />
 
         <nav
           className="hidden items-center gap-1 lg:flex"

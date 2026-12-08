@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 type LogoProps = {
@@ -5,22 +6,21 @@ type LogoProps = {
   priority?: boolean;
 };
 
-export function Logo({ className = "" }: LogoProps) {
+export function Logo({ className = "", priority = false }: LogoProps) {
   return (
     <Link
       href="/"
-      className={`inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] ${className}`}
+      className={`inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-cyan)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)] ${className}`}
       aria-label="Tecpify home"
     >
-      <span
-        className="grid h-9 w-9 place-items-center rounded-lg bg-[linear-gradient(145deg,#087BFF,#08C8F5)] text-sm font-black text-white shadow-[0_0_24px_rgba(8,123,255,0.45)]"
-        aria-hidden="true"
-      >
-        T
-      </span>
-      <span className="text-lg font-bold tracking-tight text-[var(--color-text)]">
-        Tecpify
-      </span>
+      <Image
+        src="/brand/tecpify-logo.png"
+        alt="Tecpify"
+        width={180}
+        height={48}
+        priority={priority}
+        className="h-9 w-auto sm:h-10"
+      />
     </Link>
   );
 }
