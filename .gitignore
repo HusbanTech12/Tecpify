@@ -45,3 +45,7 @@ next-env.d.ts
 /public/reference/
 
 .vercel
+
+# local Qwen HTML reference
+/Qwen_html_*.html
+
