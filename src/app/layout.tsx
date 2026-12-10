@@ -1,34 +1,46 @@
-import type { Metadata } from "next";
-import { Manrope, Syne } from "next/font/google";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
-import { SmoothScroll } from "@/components/providers/SmoothScroll";
-import { siteConfig } from "@/lib/content";
+import type { Metadata, Viewport } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const syne = Syne({
-  variable: "--font-display",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
-const manrope = Manrope({
-  variable: "--font-body",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  themeColor: "#050505",
+};
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tecpify.com"),
   title: {
-    default: `${siteConfig.name} | Innovate · Automate · Grow`,
-    template: `%s | ${siteConfig.name}`,
+    default: "Tecpify — Digital Innovation Agency | Innovate. Automate. Grow.",
+    template: "%s | Tecpify",
   },
-  description: siteConfig.description,
+  description:
+    "Tecpify is a premium digital solutions agency. Web development, SEO, video production, social media marketing, and business automation that drive growth.",
   openGraph: {
-    title: siteConfig.name,
-    description: siteConfig.description,
-    siteName: siteConfig.name,
+    title: "Tecpify — Digital Innovation Agency",
+    description:
+      "We build digital experiences that drive growth. Innovate. Automate. Grow.",
+    siteName: "Tecpify",
     type: "website",
+    images: ["/brand/tecpify-logo.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+  icons: {
+    icon: "/favicon.png",
   },
 };
 
@@ -36,15 +48,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${manrope.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${inter.variable}`}
     >
-      <body className="flex min-h-full flex-col font-sans">
-        <SmoothScroll>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </SmoothScroll>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

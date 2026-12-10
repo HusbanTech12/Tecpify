@@ -1,30 +1,29 @@
 import type { Metadata } from "next";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "Placeholder terms of service page for Tecpify.",
+  description: "Tecpify terms of service placeholder.",
 };
 
 export default function TermsPage() {
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <SectionHeading
-        align="left"
-        eyebrow="Legal"
-        title="Terms of Service"
-        description="This is a clearly marked placeholder. Replace with Tecpify's reviewed terms before launch."
-      />
-      <div className="mt-8 space-y-4 text-sm leading-relaxed text-[var(--color-muted)]">
-        <p>
-          Official terms should cover acceptable use, service scope,
-          intellectual property, limitations of liability, and governing law.
+    <main className="section">
+      <div className="container" style={{ maxWidth: 720 }}>
+        <p className="kicker">Legal</p>
+        <h1 className="h2">
+          Terms of <span className="gold-text">Service</span>
+        </h1>
+        <p className="section-sub" style={{ marginTop: "1.5rem" }}>
+          This page is a placeholder. Replace it with Tecpify&apos;s verified
+          terms of service before launch.
         </p>
-        <p>
-          Do not treat this placeholder as legal advice or a publish-ready
-          agreement.
+        <p style={{ marginTop: "2rem" }}>
+          <Link className="btn btn-ghost" href="/">
+            Back to Home
+          </Link>
         </p>
       </div>
-    </section>
+    </main>
   );
 }

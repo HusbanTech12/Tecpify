@@ -1,31 +1,29 @@
 import type { Metadata } from "next";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Placeholder privacy policy page for Tecpify.",
+  description: "Tecpify privacy policy placeholder.",
 };
 
 export default function PrivacyPage() {
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <SectionHeading
-        align="left"
-        eyebrow="Legal"
-        title="Privacy Policy"
-        description="This is a clearly marked placeholder. Replace with Tecpify's reviewed privacy policy before launch."
-      />
-      <div className="mt-8 space-y-4 text-sm leading-relaxed text-[var(--color-muted)]">
-        <p>
-          Until official policy copy is provided, this page exists so footer
-          navigation remains honest and functional.
+    <main className="section">
+      <div className="container" style={{ maxWidth: 720 }}>
+        <p className="kicker">Legal</p>
+        <h1 className="h2">
+          Privacy <span className="gold-text">Policy</span>
+        </h1>
+        <p className="section-sub" style={{ marginTop: "1.5rem" }}>
+          This page is a placeholder. Replace it with Tecpify&apos;s verified
+          privacy policy before launch.
         </p>
-        <p>
-          Expected sections typically include what data is collected, why it is
-          used, how long it is retained, and how users can request access or
-          deletion.
+        <p style={{ marginTop: "2rem" }}>
+          <Link className="btn btn-ghost" href="/">
+            Back to Home
+          </Link>
         </p>
       </div>
-    </section>
+    </main>
   );
 }
