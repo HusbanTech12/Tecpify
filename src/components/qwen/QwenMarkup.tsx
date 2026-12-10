@@ -79,8 +79,6 @@ export function QwenMarkup() {
       <section className="hero" id="home">
         <div className="hero-film" aria-hidden="true">
           <div className="hero-poster"></div>
-          <canvas id="filmCanvas"></canvas>
-          <video id="heroVideo" muted loop playsInline autoPlay preload="metadata" tabIndex={-1}></video>
         </div>
         <div className="hero-shade" aria-hidden="true"></div>
         <div className="hero-tint" aria-hidden="true"></div>
@@ -100,7 +98,6 @@ export function QwenMarkup() {
           </div>
         </div>
         <div className="hero-scroll" aria-hidden="true"><span className="track"><i></i></span>SCROLL TO EXPLORE</div>
-        <div className="hero-badge" aria-hidden="true"><i></i>CINEMATIC BRAND FILM · LIVE RENDER</div>
       </section>
       
       <div className="marquee" aria-hidden="true">

@@ -4,12 +4,10 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import * as THREE from "three";
 
 export type QwenConfig = {
   email?: string;
   formEndpoint?: string;
-  heroVideo?: { mp4?: string; webm?: string };
 };
 
 /**
@@ -35,10 +33,6 @@ if (existingLoader) {
 const CONFIG = {
   email: userConfig.email ?? "hello@tecpify.com",
   formEndpoint: userConfig.formEndpoint ?? "",
-  heroVideo: {
-    mp4: userConfig.heroVideo?.mp4 ?? "",
-    webm: userConfig.heroVideo?.webm ?? "",
-  },
 };
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,197 +62,6 @@ function scrollToEl(el){
   if (lenis) lenis.scrollTo(y, { duration: 1.3 });
   else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
 }
-
-/* ================= HERO FILM ================= */
-const film = { scroll: 0, ready: false };
-function initHeroFilm(){
-  const canvas = $('#filmCanvas'), video = $('#heroVideo'), hero = $('#home');
-  const show = el => { if (animate) gsap.to(el, { autoAlpha: 1, duration: 1.6, ease: 'power2.out' }); else el.style.opacity = 1; };
-
-  if (CONFIG.heroVideo.mp4 || CONFIG.heroVideo.webm) {
-    video.style.display = 'block';
-    if (CONFIG.heroVideo.webm) { const s = document.createElement('source'); s.src = CONFIG.heroVideo.webm; s.type = 'video/webm'; video.appendChild(s); }
-    if (CONFIG.heroVideo.mp4) { const s = document.createElement('source'); s.src = CONFIG.heroVideo.mp4; s.type = 'video/mp4'; video.appendChild(s); }
-    video.addEventListener('canplay', () => { show(video); video.play().catch(()=>{}); }, { once: true });
-    video.addEventListener('error', () => { video.style.display = 'none'; buildProcedural(); }, { once: true });
-    video.load();
-    return;
-  }
-  buildProcedural();
-
-  function buildProcedural(){
-    if (reduced || typeof THREE === 'undefined') { fallback2D(); return; }
-    try { buildThree(); } catch (e) { fallback2D(); }
-  }
-
-  function buildThree(){
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isMobile ? 1.5 : 1.75));
-    renderer.outputEncoding = THREE.sRGBEncoding;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050505);
-    scene.fog = new THREE.FogExp2(0x050505, 0.048);
-    const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
-    camera.position.set(0, .5, 11.5);
-
-    const ec = document.createElement('canvas'); ec.width = 512; ec.height = 256;
-    const g = ec.getContext('2d');
-    g.fillStyle = '#050505'; g.fillRect(0, 0, 512, 256);
-    const bar = (y,h,c,a)=>{ const gr=g.createLinearGradient(0,y,0,y+h); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.5,c); gr.addColorStop(1,'rgba(0,0,0,0)'); g.globalAlpha=a; g.fillStyle=gr; g.fillRect(0,y,512,h); g.globalAlpha=1; };
-    bar(28,26,'#E8C477',.95); bar(96,10,'#ffffff',.6); bar(150,42,'#D6A64C',.55); bar(212,16,'#8a6a2f',.6);
-    const envTex = new THREE.CanvasTexture(ec);
-    envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.encoding = THREE.sRGBEncoding;
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envRT = pmrem.fromEquirectangular(envTex);
-    scene.environment = envRT.texture;
-    envTex.dispose(); pmrem.dispose();
-
-    scene.add(new THREE.AmbientLight(0x2a2110, .9));
-    const key = new THREE.DirectionalLight(0xE8C477, 2.4); key.position.set(5,7,6); scene.add(key);
-    const rim = new THREE.DirectionalLight(0xffffff, 1.05); rim.position.set(-7,3,-5); scene.add(rim);
-    const fill = new THREE.PointLight(0xD6A64C, 1.4, 40); fill.position.set(-4,-3,5); scene.add(fill);
-
-    const gold = new THREE.MeshStandardMaterial({ color:0xD6A64C, metalness:1, roughness:.26, envMapIntensity:1.5 });
-    const champ = new THREE.MeshStandardMaterial({ color:0xE8C477, metalness:1, roughness:.16, envMapIntensity:1.8 });
-    const dark = new THREE.MeshStandardMaterial({ color:0x141414, metalness:.95, roughness:.42, envMapIntensity:.9 });
-    const edgeMat = new THREE.LineBasicMaterial({ color:0xE8C477, transparent:true, opacity:.32 });
-
-    function barGeo(w,h,d){
-      const s = new THREE.Shape(), c = Math.min(w,h)*.32;
-      s.moveTo(0,0); s.lineTo(w-c,0); s.lineTo(w,c); s.lineTo(w,h); s.lineTo(c,h); s.lineTo(0,h-c); s.closePath();
-      const geo = new THREE.ExtrudeGeometry(s,{ depth:d, bevelEnabled:true, bevelThickness:.05, bevelSize:.05, bevelSegments:2, curveSegments:4 });
-      geo.center(); return geo;
-    }
-    const geos = [];
-    const cluster = new THREE.Group();
-    [[3.6,.85,.7,0,1.2,0,gold],[2.7,.75,.6,.55,.25,.3,champ],[1.8,.65,.55,-.35,-.7,.6,gold]].forEach(sp=>{
-      const geo = barGeo(sp[0],sp[1],sp[2]); geos.push(geo);
-      const m = new THREE.Mesh(geo, sp[6]); m.position.set(sp[3],sp[4],sp[5]);
-      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,20), edgeMat));
-      cluster.add(m);
-    });
-    cluster.position.set(isMobile ? 0 : 2.3, 0, 0);
-    scene.add(cluster);
-
-    const slabGeo = new THREE.PlaneGeometry(9,5.4); geos.push(slabGeo);
-    const slab = new THREE.Mesh(slabGeo, dark);
-    slab.position.set(2.2,.2,-2.7); slab.rotation.y = -.28; scene.add(slab);
-
-    const ring = new THREE.Group();
-    const rGeo = barGeo(1.1,.16,.16); geos.push(rGeo);
-    for (let i=0;i<12;i++){
-      const m = new THREE.Mesh(rGeo, i%3 ? dark : gold);
-      const a = i/12*Math.PI*2;
-      m.position.set(Math.cos(a)*4.2, Math.sin(a)*4.2, 0);
-      m.rotation.z = a + Math.PI/2;
-      ring.add(m);
-    }
-    ring.position.set(-3.6,.4,-3.2); scene.add(ring);
-
-    const floaters = [];
-    const fGeo = barGeo(.5,.28,.28); geos.push(fGeo);
-    for (let i=0;i<6;i++){
-      const m = new THREE.Mesh(fGeo, i%2 ? champ : gold);
-      m.position.set((Math.random()-.5)*10, (Math.random()-.5)*5, -1 - Math.random()*3);
-      m.rotation.set(Math.random(), Math.random(), Math.random());
-      m.userData = { y:m.position.y, ph:Math.random()*6.28, sp:.4+Math.random()*.5 };
-      floaters.push(m); scene.add(m);
-    }
-
-    const dustN = isMobile ? 90 : 220;
-    const pos = new Float32Array(dustN*3);
-    for (let i=0;i<dustN;i++){ pos[i*3]=(Math.random()-.5)*24; pos[i*3+1]=(Math.random()-.5)*12; pos[i*3+2]=-6+Math.random()*12; }
-    const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(pos,3)); geos.push(dustGeo);
-    const dustMat = new THREE.PointsMaterial({ color:0xE8C477, size:.035, transparent:true, opacity:.55, blending:THREE.AdditiveBlending, depthWrite:false });
-    const dust = new THREE.Points(dustGeo, dustMat); scene.add(dust);
-
-    const gc = document.createElement('canvas'); gc.width = gc.height = 128;
-    const gg = gc.getContext('2d');
-    const rad = gg.createRadialGradient(64,64,0,64,64,64);
-    rad.addColorStop(0,'rgba(232,196,119,.85)'); rad.addColorStop(.4,'rgba(214,166,76,.28)'); rad.addColorStop(1,'rgba(0,0,0,0)');
-    gg.fillStyle = rad; gg.fillRect(0,0,128,128);
-    const glowTex = new THREE.CanvasTexture(gc);
-    const glowMat = new THREE.SpriteMaterial({ map:glowTex, transparent:true, opacity:.5, blending:THREE.AdditiveBlending, depthWrite:false });
-    const glow = new THREE.Sprite(glowMat); glow.scale.set(13,13,1); glow.position.set(2.2,.3,-3.6); scene.add(glow);
-
-    function resize(){
-      const w = hero.clientWidth, h = hero.clientHeight;
-      renderer.setSize(w,h,false);
-      camera.aspect = w/h; camera.updateProjectionMatrix();
-    }
-    resize();
-    let raf = null, visible = true, t = 0, last = performance.now();
-    function frame(now){
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(.05,(now-last)/1000); last = now; t += dt;
-      cluster.rotation.y = Math.sin(t*.12)*.2 + film.scroll*.5;
-      cluster.rotation.x = Math.sin(t*.09)*.06;
-      cluster.children.forEach((m,i)=>{ m.position.y += Math.sin(t*.5+i*2)*.0006; });
-      ring.rotation.z += dt*.05;
-      floaters.forEach(m=>{ m.position.y = m.userData.y + Math.sin(t*m.userData.sp+m.userData.ph)*.22; m.rotation.y += dt*.15; });
-      dust.rotation.y = t*.02;
-      camera.position.x = Math.sin(t*.07)*.5;
-      camera.position.z = 11.5 - film.scroll*2.4;
-      camera.position.y = .5 + film.scroll*.6;
-      camera.lookAt(isMobile ? 0 : 1.2, .2, 0);
-      renderer.render(scene,camera);
-      if (!film.ready){ film.ready = true; show(canvas); }
-    }
-    function start(){ if (!raf && visible && !document.hidden){ last = performance.now(); raf = requestAnimationFrame(frame); } }
-    function stop(){ if (raf){ cancelAnimationFrame(raf); raf = null; } }
-    if (reduced){ renderer.render(scene,camera); show(canvas); }
-    else {
-      const io = new IntersectionObserver(en=>{ visible = en[0].isIntersecting; visible ? start() : stop(); });
-      io.observe(hero);
-      document.addEventListener('visibilitychange', ()=> document.hidden ? stop() : start());
-      start();
-      cleanups.push(()=>{ stop(); io.disconnect(); });
-    }
-    let rt; addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(resize, 180); });
-    cleanups.push(()=>{
-      stop(); geos.forEach(g=>g.dispose());
-      [gold,champ,dark,edgeMat,dustMat,glowMat].forEach(m=>m.dispose());
-      glowTex.dispose(); envRT.dispose(); renderer.dispose();
-    });
-  }
-
-  function fallback2D(){
-    const ctx = canvas.getContext('2d');
-    let w,h,raf=null,visible=true,t=0;
-    const bars = Array.from({length:9},(_,i)=>({ x:Math.random(), y:.15+Math.random()*.7, w:.12+Math.random()*.2, h:.02+Math.random()*.03, ph:i*1.3, sp:.2+Math.random()*.3, a:.25+Math.random()*.4 }));
-    const dust = Array.from({length:isMobile?30:60},()=>({ x:Math.random(), y:Math.random(), r:.5+Math.random()*1.4, vy:.0004+Math.random()*.001, a:.15+Math.random()*.4 }));
-    function resize(){ const r=hero.getBoundingClientRect(); const dpr=Math.min(devicePixelRatio||1,2); w=r.width; h=r.height; canvas.width=w*dpr; canvas.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
-    function chamfer(x,y,bw,bh){ const c=bh*.5; ctx.beginPath(); ctx.moveTo(x+c,y); ctx.lineTo(x+bw,y); ctx.lineTo(x+bw,y+bh-c); ctx.lineTo(x+bw-c,y+bh); ctx.lineTo(x,y+bh); ctx.lineTo(x,y+c); ctx.closePath(); }
-    function draw(){
-      ctx.clearRect(0,0,w,h);
-      const glow = ctx.createRadialGradient(w*.7,h*.42,0,w*.7,h*.42,w*.4);
-      glow.addColorStop(0,'rgba(214,166,76,.16)'); glow.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=glow; ctx.fillRect(0,0,w,h);
-      bars.forEach(b=>{
-        const y=(b.y+Math.sin(t*b.sp+b.ph)*.03)*h, x=(b.x+film.scroll*.04)*w, bw=b.w*w, bh=b.h*h;
-        const gr=ctx.createLinearGradient(x,y,x+bw,y+bh);
-        gr.addColorStop(0,'#F1D795'); gr.addColorStop(.5,'#D6A64C'); gr.addColorStop(1,'#7a5a22');
-        ctx.globalAlpha=b.a; ctx.fillStyle=gr; ctx.shadowColor='rgba(214,166,76,.5)'; ctx.shadowBlur=22;
-        chamfer(x,y,bw,bh); ctx.fill(); ctx.shadowBlur=0;
-      });
-      dust.forEach(p=>{ p.y-=p.vy; if(p.y<0)p.y=1; ctx.globalAlpha=p.a; ctx.fillStyle='#E8C477'; ctx.beginPath(); ctx.arc(p.x*w,p.y*h,p.r,0,6.28); ctx.fill(); });
-      ctx.globalAlpha=1;
-    }
-    function loop(){ raf=requestAnimationFrame(loop); t+=.016; draw(); if(!film.ready){film.ready=true;show(canvas);} }
-    resize();
-    if (reduced){ draw(); show(canvas); }
-    else {
-      const io=new IntersectionObserver(en=>{ visible=en[0].isIntersecting; if(visible&&!raf&&!document.hidden)loop(); else if(!visible&&raf){cancelAnimationFrame(raf);raf=null;} });
-      io.observe(hero); loop();
-      document.addEventListener('visibilitychange',()=>{ if(document.hidden&&raf){cancelAnimationFrame(raf);raf=null;} else if(!document.hidden&&visible&&!raf)loop(); });
-      cleanups.push(()=>{ if(raf)cancelAnimationFrame(raf); io.disconnect(); });
-    }
-    let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{resize();draw();},180);});
-  }
-}
-initHeroFilm();
 
 /* ================= TYPOGRAPHY SPLIT ================= */
 function splitWords(el){
@@ -331,7 +134,7 @@ if (animate) {
 /* ================= HERO INTRO + SCROLL ================= */
 if (animate) {
   gsap.set('.hero-title .w',{ yPercent:120, rotationX:-50 });
-  gsap.set(['.hero-kicker','.hero-sub','.hero-ctas','.hero-scroll','.hero-badge'],{ autoAlpha:0, y:26 });
+  gsap.set(['.hero-kicker','.hero-sub','.hero-ctas','.hero-scroll'],{ autoAlpha:0, y:26 });
   gsap.set('.hero-underline',{ scaleX:0 });
 }
 function heroIntro(){
@@ -343,14 +146,10 @@ function heroIntro(){
     .to('.hero-underline',{ scaleX:1, duration:.8, ease:'power2.inOut' },'-=.65')
     .to('.hero-sub',{ autoAlpha:1, y:0, duration:.8 },'-=.55')
     .to('.hero-ctas',{ autoAlpha:1, y:0, duration:.8 },'-=.5')
-    .to(['.hero-scroll','.hero-badge'],{ autoAlpha:1, y:0, duration:.7, stagger:.1 },'-=.4')
+    .to('.hero-scroll',{ autoAlpha:1, y:0, duration:.7 },'-=.4')
     .add(()=>$$('.hero-title .gold-text').forEach(w=>w.classList.add('sheen')),'-=.3');
 }
 if (scrollAnim) {
-  ScrollTrigger.create({
-    trigger:'.hero', start:'top top', end:'bottom top', scrub:1,
-    onUpdate:self=>{ film.scroll = self.progress; }
-  });
   gsap.to('.hero-content',{ yPercent:-12, autoAlpha:.05, ease:'none',
     scrollTrigger:{ trigger:'.hero', start:'top top', end:'72% top', scrub:1 } });
   gsap.to('.hero-shade',{ opacity:1.15, ease:'none',
@@ -557,6 +356,8 @@ if (scrollAnim) {
 /* ================= PROCESS ================= */
 const steps = $$('.p-step');
 function revealProcessFallback(){
+  const lineFill = $('.process-line i') as HTMLElement | null;
+  if (lineFill){ lineFill.style.transform='none'; }
   steps.forEach(s=>{
     s.classList.add('active');
     const node = $('.p-node',s);
@@ -566,11 +367,35 @@ function revealProcessFallback(){
 }
 if (scrollAnim && mm) {
   const buildProcess = vertical => {
+    const activateUpTo = (count) => {
+      steps.forEach((s, i) => {
+        s.classList.toggle('active', i < count);
+      });
+    };
+    const syncHighlight = (tween) => {
+      const el = tween.targets()[0];
+      if (!el) return;
+      const fill = Number(gsap.getProperty(el, vertical ? 'scaleY' : 'scaleX')) || 0;
+      const last = Math.max(steps.length - 1, 1);
+      let count = 1;
+      for (let i = 1; i < steps.length; i++) {
+        /* Highlight as soon as the fill reaches that diamond. */
+        if (fill + 0.001 >= i / last) count = i + 1;
+      }
+      activateUpTo(count);
+    };
+
     gsap.fromTo('.process-line i',
       vertical ? { scaleY:0 } : { scaleX:0 },
       Object.assign(vertical ? { scaleY:1 } : { scaleX:1 }, {
-        ease:'none',
-        scrollTrigger:{ trigger:'.process-steps', start:'top 84%', end:'bottom 62%', scrub:.8, invalidateOnRefresh:true }
+        duration:1.15,
+        ease:'power2.out',
+        /* Once-draw (not scrub): scrubbing against the tall steps block left the
+           gold fill stuck between 03→04 while the section was fully on screen. */
+        scrollTrigger:{ trigger:'.process-steps', start:'top 82%', once:true },
+        onStart(){ activateUpTo(1); },
+        onUpdate(){ syncHighlight(this); },
+        onComplete(){ activateUpTo(steps.length); }
       })
     );
     steps.forEach(s=>{
@@ -585,9 +410,6 @@ if (scrollAnim && mm) {
         { y:0, autoAlpha:1, duration:.7, stagger:.08, delay:.1, ease:'power3.out',
           scrollTrigger:{ trigger:s, start:'top 94%', once:true },
           onComplete:()=>{ const ic=$('.p-icon',s); if(ic) ic.style.opacity=''; } });
-      ScrollTrigger.create({ trigger:s, start:'top 80%',
-        onEnter:()=>s.classList.add('active'),
-        onLeaveBack:()=>s.classList.remove('active') });
     });
     const guard = setTimeout(()=>{
       steps.forEach(s=>{
@@ -596,7 +418,6 @@ if (scrollAnim && mm) {
           const h = $('h3',s);
           if (h && parseFloat(getComputedStyle(h).opacity) < .05){
             gsap.set([$('.p-node',s),...$$('.p-icon,h3,p',s)],{autoAlpha:1,y:0,scale:1,rotation:(el)=>el&&el.classList&&el.classList.contains('p-node')?45:0});
-            s.classList.add('active');
           }
         }
       });
