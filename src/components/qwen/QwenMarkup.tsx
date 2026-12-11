@@ -97,7 +97,6 @@ export function QwenMarkup() {
             <a className="btn btn-ghost magnetic" href="#contact">Start Your Project</a>
           </div>
         </div>
-        <div className="hero-scroll" aria-hidden="true"><span className="track"><i></i></span>SCROLL TO EXPLORE</div>
       </section>
       
       <div className="marquee" aria-hidden="true">
@@ -108,21 +107,7 @@ export function QwenMarkup() {
           <span>INNOVATE.<i>◆</i>AUTOMATE.<i>◆</i>GROW.<i>◆</i>TECPIFY<i>◆</i></span>
         </div>
       </div>
-      
-      
-      <section className="stats" aria-label="Company statistics">
-        <div className="container">
-          <div className="stats-grid" data-reveal-group>
-            <div className="stat"><div className="stat-num gold-text"><span data-count="25">25</span><span className="stat-suffix">+</span></div><div className="stat-label">Projects Delivered</div></div>
-            <div className="stat"><div className="stat-num gold-text"><span data-count="15">15</span><span className="stat-suffix">+</span></div><div className="stat-label">Happy Clients</div></div>
-            <div className="stat"><div className="stat-num gold-text"><span data-count="5">5</span><span className="stat-suffix">+</span></div><div className="stat-label">Digital Services</div></div>
-            <div className="stat"><div className="stat-num gold-text"><span data-count="100">100</span><span className="stat-suffix">%</span></div><div className="stat-label">Commitment</div></div>
-          </div>
-          <p className="stats-note">Figures shown are illustrative placeholders, updated and verified before launch.</p>
-        </div>
-      </section>
-      
-      
+
       <section className="section" id="about">
         <img className="logo-watermark" src="/brand/tecpify-logo.png" alt="" aria-hidden="true" loading="lazy" />
         <div className="container about-grid">
