@@ -55,8 +55,14 @@ export function QwenMarkup() {
             <a className="nav-link" href="#pricing">Pricing</a>
             <a className="nav-link" href="#contact">Contact</a>
           </nav>
-          <a className="btn btn-primary nav-cta magnetic" href="#contact">Let's Talk</a>
-          <button className="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
+          <div className="nav-actions">
+            <button className="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle theme">
+              <svg className="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+              <svg className="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z" /></svg>
+            </button>
+            <a className="btn btn-primary nav-cta magnetic" href="#contact">Let's Talk</a>
+            <button className="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
+          </div>
         </div>
       </header>
       
@@ -70,6 +76,10 @@ export function QwenMarkup() {
           <a className="m-link" href="#contact"><i>06</i>Contact</a>
         </nav>
         <a className="btn btn-primary" href="#contact">Let's Talk</a>
+        <button className="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle theme">
+          <svg className="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+          <svg className="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z" /></svg>
+        </button>
         <p className="m-tag">INNOVATE. AUTOMATE. GROW.</p>
       </div>
       
@@ -123,9 +133,21 @@ export function QwenMarkup() {
             </div>
           </div>
           <div className="about-visual" aria-hidden="true">
-            <div className="plate p1"></div><div className="plate p2"></div>
-            <div className="orbit"></div>
-            <div className="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div className="about-glow"></div>
+            <div className="about-orbit"></div>
+            <div className="about-frame">
+              <img
+                className="about-img"
+                src="/assets/about/who-we-are.jpg"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <span className="about-frame-edge"></span>
+            </div>
+            <div className="about-chip about-chip-a">Innovate</div>
+            <div className="about-chip about-chip-b">Automate</div>
+            <div className="about-chip about-chip-c">Grow</div>
           </div>
         </div>
       </section>
@@ -138,7 +160,6 @@ export function QwenMarkup() {
             <h2 className="h2" data-split>EVERYTHING YOUR BUSINESS <span className="gold-text">NEEDS TO GROW.</span></h2>
             <p className="section-sub" data-reveal>Powerful digital solutions designed to build, optimize, and scale your business.</p>
           </div>
-          <div className="services-rule" aria-hidden="true"><i></i></div>
       
           <div className="svc-stackwrap" id="serviceStack">
       

@@ -4,6 +4,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { applyTheme, getStoredTheme, resolveTheme, toggleTheme } from "@/lib/theme";
 
 export type QwenConfig = {
   email?: string;
@@ -286,6 +287,17 @@ document.addEventListener('keydown',e=>{
     if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus();}
     else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus();}}
 });
+
+/* ================= THEME TOGGLE ================= */
+applyTheme(resolveTheme(getStoredTheme()));
+const onThemeToggle = () => {
+  toggleTheme();
+  if (hasST) requestAnimationFrame(() => ScrollTrigger.refresh());
+};
+$$('[data-theme-toggle]').forEach((btn) => {
+  btn.addEventListener('click', onThemeToggle);
+  cleanups.push(() => btn.removeEventListener('click', onThemeToggle));
+});
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
   const href=a.getAttribute('href'); e.preventDefault();
   if(href==='#')return;
@@ -382,9 +394,6 @@ svcCards.forEach(c=>svcIO.observe(c));
 cleanups.push(()=>svcIO.disconnect());
 
 if (scrollAnim) {
-  gsap.fromTo('.services-rule i',{scaleX:0},{scaleX:1,ease:'none',
-    scrollTrigger:{trigger:'#services',start:'top 70%',end:'top 20%',scrub:1}});
-
   const svcVariants = [
     { x:32, y:0, scale:1, rotate:0 },
     { x:0, y:0, scale:.90, rotate:0 },
@@ -436,7 +445,7 @@ if (scrollAnim) {
       svcCards.forEach((card,i)=>{
         if (i === svcCards.length-1) return;
         const next = svcCards[i+1];
-        const cfg = { trigger:next, start:'top bottom-=60', end:'top top+=130', scrub:.6, invalidateOnRefresh:true };
+        const cfg = { trigger:next, start:'top bottom-=60', end:'top top+=160', scrub:.6, invalidateOnRefresh:true };
         gsap.to(card,{ scale:.955, y:-12, ease:'none', scrollTrigger:Object.assign({},cfg) });
         gsap.to($('.svc-dim',card),{ opacity:.5, ease:'none', scrollTrigger:Object.assign({},cfg) });
         ScrollTrigger.create({ trigger:next, start:'top 62%',
@@ -453,7 +462,7 @@ if (scrollAnim) {
       svcCards.forEach((card,i)=>{
         if (i === svcCards.length-1) return;
         const next = svcCards[i+1];
-        const cfg = { trigger:next, start:'top bottom-=40', end:'top top+=110', scrub:.6, invalidateOnRefresh:true };
+        const cfg = { trigger:next, start:'top bottom-=40', end:'top top+=140', scrub:.6, invalidateOnRefresh:true };
         gsap.to(card,{ scale:.985, y:-6, ease:'none', scrollTrigger:Object.assign({},cfg) });
         gsap.to($('.svc-dim',card),{ opacity:.3, ease:'none', scrollTrigger:Object.assign({},cfg) });
         ScrollTrigger.create({ trigger:next, start:'top 64%',
@@ -475,9 +484,11 @@ if (scrollAnim) {
 
 /* ================= PROCESS ================= */
 const steps = $$('.p-step');
+const processSec = $('#process');
+const processRoot = $('.process-steps');
+const processLineFill = $('.process-line i');
 function revealProcessFallback(){
-  const lineFill = $('.process-line i') as HTMLElement | null;
-  if (lineFill){ lineFill.style.transform='none'; }
+  if (processLineFill){ processLineFill.style.transform='none'; }
   steps.forEach(s=>{
     s.classList.add('active');
     const node = $('.p-node',s);
@@ -485,39 +496,70 @@ function revealProcessFallback(){
     $$('.p-icon,h3,p',s).forEach(el=>{ el.style.opacity=''; el.style.visibility=''; el.style.transform=''; });
   });
 }
-if (scrollAnim && mm) {
+if (scrollAnim && mm && processSec && processRoot && processLineFill && steps.length) {
   const buildProcess = vertical => {
+    const last = Math.max(steps.length - 1, 1);
     const activateUpTo = (count) => {
       steps.forEach((s, i) => {
         s.classList.toggle('active', i < count);
       });
     };
-    const syncHighlight = (tween) => {
-      const el = tween.targets()[0];
-      if (!el) return;
-      const fill = Number(gsap.getProperty(el, vertical ? 'scaleY' : 'scaleX')) || 0;
-      const last = Math.max(steps.length - 1, 1);
+    /* Map scroll progress → step count: engaged → 01, then 02 / 03 / 04 with the line. */
+    const syncFromProgress = (progress) => {
       let count = 1;
       for (let i = 1; i < steps.length; i++) {
-        /* Highlight as soon as the fill reaches that diamond. */
-        if (fill + 0.001 >= i / last) count = i + 1;
+        if (progress + 0.001 >= i / last) count = i + 1;
       }
       activateUpTo(count);
     };
 
-    gsap.fromTo('.process-line i',
+    activateUpTo(0);
+    gsap.set(processLineFill, vertical
+      ? { scaleY:0, transformOrigin:'top center' }
+      : { scaleX:0, transformOrigin:'left center' });
+
+    const stConfig = vertical
+      /* Mobile: tall vertical list — scrub as each step scrolls through. */
+      ? {
+          trigger: processRoot,
+          start: 'top 72%',
+          end: 'bottom 38%',
+          scrub: 0.55,
+          invalidateOnRefresh: true,
+        }
+      /* Desktop: pin so the line can travel 01→04 with scroll instead of
+         lighting every diamond the moment the block enters.
+         Prefer below the nav; if the block would clip, shift it up so
+         step descriptions stay readable while scrubbing. */
+      : {
+          trigger: processSec,
+          start: () => {
+            const nav = 96;
+            const h = processSec.offsetHeight;
+            const topPad = Math.max(12, Math.min(nav, innerHeight - h - 16));
+            return `top top+=${topPad}`;
+          },
+          end: '+=95%',
+          pin: true,
+          scrub: 0.65,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        };
+
+    gsap.fromTo(processLineFill,
       vertical ? { scaleY:0 } : { scaleX:0 },
       Object.assign(vertical ? { scaleY:1 } : { scaleX:1 }, {
-        duration:1.15,
-        ease:'power2.out',
-        /* Once-draw (not scrub): scrubbing against the tall steps block left the
-           gold fill stuck between 03→04 while the section was fully on screen. */
-        scrollTrigger:{ trigger:'.process-steps', start:'top 82%', once:true },
-        onStart(){ activateUpTo(1); },
-        onUpdate(){ syncHighlight(this); },
-        onComplete(){ activateUpTo(steps.length); }
+        ease: 'none',
+        scrollTrigger: Object.assign(stConfig, {
+          onUpdate(self){ syncFromProgress(self.progress); },
+          onEnter(self){ syncFromProgress(self.progress); },
+          onEnterBack(self){ syncFromProgress(self.progress); },
+          onLeave(){ activateUpTo(steps.length); },
+          onLeaveBack(){ activateUpTo(0); },
+        }),
       })
     );
+
     steps.forEach(s=>{
       const node = $('.p-node',s);
       const copy = $$('.p-icon,h3,p',s);
@@ -531,7 +573,7 @@ if (scrollAnim && mm) {
           scrollTrigger:{ trigger:s, start:'top 94%', once:true },
           onComplete:()=>{ const ic=$('.p-icon',s); if(ic) ic.style.opacity=''; } });
     });
-    const guard = setTimeout(()=>{
+    const guard = trackTimeout(()=>{
       steps.forEach(s=>{
         const r = s.getBoundingClientRect();
         if (r.top < innerHeight && r.bottom > 0){
