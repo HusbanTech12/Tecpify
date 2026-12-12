@@ -11,6 +11,13 @@ export function QwenMarkup() {
       <div className="grain" aria-hidden="true"></div>
       <div className="ambient" aria-hidden="true"><i className="a1"></i><i className="a2"></i></div>
       <div className="scroll-progress" aria-hidden="true"><i id="progressBar"></i></div>
+      <nav className="chapter-rail" id="chapterRail" aria-label="Page chapters">
+        <a className="chapter-dot" href="#home" data-chapter-dot="home" aria-label="Hero chapter"><span>01</span></a>
+        <a className="chapter-dot" href="#about" data-chapter-dot="about" aria-label="About chapter"><span>02</span></a>
+        <a className="chapter-dot" href="#services" data-chapter-dot="services" aria-label="Services chapter"><span>03</span></a>
+        <a className="chapter-dot" href="#work" data-chapter-dot="work" aria-label="Work chapter"><span>04</span></a>
+        <a className="chapter-dot" href="#contact" data-chapter-dot="contact" aria-label="Contact chapter"><span>05</span></a>
+      </nav>
       <div className="cursor" id="cursor" aria-hidden="true">
         <span className="cursor-ring" id="cursorRing"><span className="cursor-label">VIEW</span></span>
         <span className="cursor-dot" id="cursorDot"></span>
@@ -52,7 +59,6 @@ export function QwenMarkup() {
             <a className="nav-link" href="#about">About</a>
             <a className="nav-link" href="#services">Services</a>
             <a className="nav-link" href="#work">Our Work</a>
-            <a className="nav-link" href="#pricing">Pricing</a>
             <a className="nav-link" href="#contact">Contact</a>
           </nav>
           <div className="nav-actions">
@@ -72,8 +78,7 @@ export function QwenMarkup() {
           <a className="m-link" href="#about"><i>02</i>About</a>
           <a className="m-link" href="#services"><i>03</i>Services</a>
           <a className="m-link" href="#work"><i>04</i>Our Work</a>
-          <a className="m-link" href="#pricing"><i>05</i>Pricing</a>
-          <a className="m-link" href="#contact"><i>06</i>Contact</a>
+          <a className="m-link" href="#contact"><i>05</i>Contact</a>
         </nav>
         <a className="btn btn-primary" href="#contact">Let's Talk</a>
         <button className="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle theme">
@@ -86,25 +91,33 @@ export function QwenMarkup() {
       <main id="main">
       
       
-      <section className="hero" id="home">
-        <div className="hero-film" aria-hidden="true">
-          <div className="hero-poster"></div>
-        </div>
-        <div className="hero-shade" aria-hidden="true"></div>
-        <div className="hero-tint" aria-hidden="true"></div>
-      
-        <div className="container hero-content">
-          <p className="kicker hero-kicker">Digital Innovation Agency</p>
-          <h1 className="hero-title">
-            <span className="line"><span className="w">WE</span><span className="w">BUILD</span></span>
-            <span className="line"><span className="w gold-text">DIGITAL</span><span className="w gold-text">EXPERIENCES</span></span>
-            <span className="line"><span className="w">THAT</span><span className="w">DRIVE</span><span className="w gold-text">GROWTH.</span></span>
-          </h1>
-          <div className="hero-underline" aria-hidden="true"></div>
-          <p className="hero-sub">From powerful websites to intelligent automation and creative marketing, Tecpify helps ambitious businesses transform ideas into digital success.</p>
-          <div className="hero-ctas">
-            <a className="btn btn-primary magnetic" href="#services">Explore Our Services <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
-            <a className="btn btn-ghost magnetic" href="#contact">Start Your Project</a>
+      <section className="hero-stage chapter-stage chapter" id="home" data-chapter="home" data-stage="track">
+        <div className="hero chapter-panel">
+          <div className="hero-film" aria-hidden="true">
+            <div className="hero-poster"></div>
+            <div className="hero-glow"></div>
+          </div>
+          <div className="hero-shade" aria-hidden="true"></div>
+          <div className="hero-tint" aria-hidden="true"></div>
+
+          <div className="container hero-content">
+            <p className="kicker hero-kicker">Digital Innovation Agency</p>
+            <h1 className="hero-title">
+              <span className="line"><span className="w">WE</span><span className="w">BUILD</span></span>
+              <span className="line"><span className="w gold-text">DIGITAL</span><span className="w gold-text">EXPERIENCES</span></span>
+              <span className="line"><span className="w">THAT</span><span className="w">DRIVE</span><span className="w gold-text">GROWTH.</span></span>
+            </h1>
+            <div className="hero-underline" aria-hidden="true"></div>
+            <p className="hero-sub">From powerful websites to intelligent automation and creative marketing, Tecpify helps ambitious businesses transform ideas into digital success.</p>
+            <div className="hero-ctas">
+              <a className="btn btn-primary magnetic" href="#services">Explore Our Services <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+              <a className="btn btn-ghost magnetic" href="#contact">Start Your Project</a>
+            </div>
+          </div>
+
+          <div className="hero-scroll-cue" aria-hidden="true">
+            <span>Scroll</span>
+            <i></i>
           </div>
         </div>
       </section>
@@ -118,48 +131,44 @@ export function QwenMarkup() {
         </div>
       </div>
 
-      <section className="section" id="about">
-        <img className="logo-watermark" src="/brand/tecpify-logo.png" alt="" aria-hidden="true" loading="lazy" />
-        <div className="container about-grid">
-          <div className="about-copy">
-            <p className="kicker" data-reveal>01 — Who We Are</p>
-            <h2 className="h2" data-split>WE TURN IDEAS INTO <span className="gold-text">DIGITAL IMPACT.</span></h2>
-            <p className="lead" data-reveal>Tecpify is a digital solutions agency helping businesses build a stronger online presence, improve their digital performance, and grow through innovative technology and creative strategies.</p>
-            <div className="pillars">
-              <div className="pillars-line" aria-hidden="true"><i></i></div>
-              <div className="pillar"><span className="p-dot" aria-hidden="true"></span><span className="pillar-num">01 — INNOVATE</span><h3>Innovate</h3><p>We create modern digital experiences that help brands stand out.</p></div>
-              <div className="pillar"><span className="p-dot" aria-hidden="true"></span><span className="pillar-num">02 — AUTOMATE</span><h3>Automate</h3><p>We simplify business operations through intelligent digital solutions.</p></div>
-              <div className="pillar"><span className="p-dot" aria-hidden="true"></span><span className="pillar-num">03 — GROW</span><h3>Grow</h3><p>We help businesses strengthen their online presence and reach new opportunities.</p></div>
+      <section className="section chapter-stage chapter" id="about" data-chapter="about" data-stage="track">
+        <div className="chapter-panel">
+          <div className="container about-grid">
+            <div className="about-copy">
+              <p className="kicker" data-reveal>01 — Who We Are</p>
+              <h2 className="h2" data-split>WE TURN IDEAS INTO <span className="gold-text">DIGITAL IMPACT.</span></h2>
+              <p className="lead" data-reveal>Tecpify is a digital solutions agency helping businesses build a stronger online presence, improve their digital performance, and grow through innovative technology and creative strategies.</p>
+              <div className="pillars">
+                <div className="pillars-line" aria-hidden="true"><i></i></div>
+                <div className="pillar"><span className="p-dot" aria-hidden="true"></span><span className="pillar-num">01 — INNOVATE</span><h3>Innovate</h3><p>We create modern digital experiences that help brands stand out.</p></div>
+                <div className="pillar"><span className="p-dot" aria-hidden="true"></span><span className="pillar-num">02 — AUTOMATE</span><h3>Automate</h3><p>We simplify business operations through intelligent digital solutions.</p></div>
+                <div className="pillar"><span className="p-dot" aria-hidden="true"></span><span className="pillar-num">03 — GROW</span><h3>Grow</h3><p>We help businesses strengthen their online presence and reach new opportunities.</p></div>
+              </div>
             </div>
-          </div>
-          <div className="about-visual" aria-hidden="true">
-            <div className="about-glow"></div>
-            <div className="about-orbit"></div>
-            <div className="about-frame">
+            <figure className="about-visual" data-reveal>
               <img
                 className="about-img"
-                src="/assets/about/who-we-are.jpg"
-                alt=""
+                src="/assets/about/team-group.jpg"
+                alt="Tecpify team working in a conference room — three men and two women in branded polos"
                 loading="lazy"
                 decoding="async"
               />
-              <span className="about-frame-edge"></span>
-            </div>
-            <div className="about-chip about-chip-a">Innovate</div>
-            <div className="about-chip about-chip-b">Automate</div>
-            <div className="about-chip about-chip-c">Grow</div>
+              <figcaption className="about-visual-label">Our Team</figcaption>
+            </figure>
           </div>
         </div>
       </section>
       
-      
-      <section className="section" id="services">
+      <section className="section chapter-stage chapter" id="services" data-chapter="services" data-stage="stack">
+        <div className="chapter-panel">
         <div className="container">
-          <div className="section-head">
+          <div className="section-head svc-head-block">
             <p className="kicker" data-reveal>02 — What We Do</p>
             <h2 className="h2" data-split>EVERYTHING YOUR BUSINESS <span className="gold-text">NEEDS TO GROW.</span></h2>
             <p className="section-sub" data-reveal>Powerful digital solutions designed to build, optimize, and scale your business.</p>
           </div>
+
+          <p className="svc-scene-index" id="svcSceneIndex" aria-live="polite">01 / 06</p>
       
           <div className="svc-stackwrap" id="serviceStack">
       
@@ -206,6 +215,7 @@ export function QwenMarkup() {
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
               </div>
             </article>
+            <div className="svc-gap" aria-hidden="true"></div>
       
             <article className="svc-card" style={{ ["--i" as string]: 1 }}>
               <div className="svc-shell">
@@ -238,6 +248,7 @@ export function QwenMarkup() {
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
               </div>
             </article>
+            <div className="svc-gap" aria-hidden="true"></div>
       
             <article className="svc-card" style={{ ["--i" as string]: 2 }}>
               <div className="svc-shell">
@@ -269,6 +280,7 @@ export function QwenMarkup() {
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
               </div>
             </article>
+            <div className="svc-gap" aria-hidden="true"></div>
       
             <article className="svc-card" style={{ ["--i" as string]: 3 }}>
               <div className="svc-shell">
@@ -302,6 +314,7 @@ export function QwenMarkup() {
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
               </div>
             </article>
+            <div className="svc-gap" aria-hidden="true"></div>
       
             <article className="svc-card" style={{ ["--i" as string]: 4 }}>
               <div className="svc-shell">
@@ -335,6 +348,7 @@ export function QwenMarkup() {
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
               </div>
             </article>
+            <div className="svc-gap" aria-hidden="true"></div>
       
             <article className="svc-card" style={{ ["--i" as string]: 5 }}>
               <div className="svc-shell">
@@ -369,8 +383,12 @@ export function QwenMarkup() {
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
               </div>
             </article>
+
+            {/* Short runway after Digital parks — gaps (not card margins) keep prior cards from peeling upward. */}
+            <div className="svc-stack-end" aria-hidden="true"></div>
       
           </div>
+        </div>
         </div>
       </section>
       
@@ -391,172 +409,76 @@ export function QwenMarkup() {
         </div>
       </section>
       
-      
-      <section className="section" id="work">
-        <div className="container">
-          <div className="section-head">
-            <p className="kicker" data-reveal>04 — Our Work</p>
-            <h2 className="h2" data-split>WORK THAT <span className="gold-text">SPEAKS FOR ITSELF.</span></h2>
-            <p className="work-note" data-reveal>Selected concept work below is demonstration material showcasing our capabilities — not completed client projects.</p>
+      <section className="section chapter-stage chapter" id="work" data-chapter="work" data-stage="track">
+        <div className="chapter-panel">
+          <div className="container">
+            <div className="section-head">
+              <p className="kicker" data-reveal>04 — Our Work</p>
+              <h2 className="h2" data-split>WORK THAT <span className="gold-text">SPEAKS FOR ITSELF.</span></h2>
+              <p className="work-note" data-reveal>Selected concept work below is demonstration material showcasing our capabilities — not completed client projects.</p>
+            </div>
+            <div className="work-grid">
+              <article className="work-card w-a" data-project="aurum">
+                <div className="work-media" data-cursor="view" aria-hidden="true">
+                  <img src="/assets/work/aurum.jpg" alt="" loading="eager" decoding="async" />
+                </div>
+                <div className="work-info">
+                  <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Demo Concept</span></div>
+                  <h3>Aurum Commerce</h3>
+                  <p>A conversion-focused e-commerce concept with a refined product experience and performance-first architecture.</p>
+                  <button className="work-link" data-project="aurum">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                </div>
+              </article>
+        
+              <article className="work-card w-b" data-project="vertex">
+                <div className="work-media" data-cursor="view" aria-hidden="true">
+                  <img src="/assets/work/vertex.jpg" alt="" loading="eager" decoding="async" />
+                </div>
+                <div className="work-info">
+                  <div className="work-meta"><span className="work-cat">Branding &amp; Creative</span><span className="work-demo">Demo Concept</span></div>
+                  <h3>Vertex Brand System</h3>
+                  <p>An identity concept exploring geometric precision, metallic accents, and a modular design language.</p>
+                  <button className="work-link" data-project="vertex">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                </div>
+              </article>
+        
+              <article className="work-card w-c" data-project="pulse">
+                <div className="work-media" data-cursor="view" aria-hidden="true">
+                  <img src="/assets/work/pulse.jpg" alt="" loading="eager" decoding="async" />
+                </div>
+                <div className="work-info">
+                  <div className="work-meta"><span className="work-cat">Video Production</span><span className="work-demo">Demo Concept</span></div>
+                  <h3>Pulse Launch Film</h3>
+                  <p>A cinematic product launch edit concept with motion graphics, sound design, and social-first formats.</p>
+                  <button className="work-link" data-project="pulse">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                </div>
+              </article>
+        
+              <article className="work-card w-d" data-project="northbeam">
+                <div className="work-media" data-cursor="view" aria-hidden="true">
+                  <img src="/assets/work/northbeam.jpg" alt="" loading="eager" decoding="async" />
+                </div>
+                <div className="work-info">
+                  <div className="work-meta"><span className="work-cat">Digital Marketing</span><span className="work-demo">Demo Concept</span></div>
+                  <h3>Northbeam Social Campaign</h3>
+                  <p>A data-driven content campaign concept built for reach, engagement, and measurable brand growth.</p>
+                  <button className="work-link" data-project="northbeam">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                </div>
+              </article>
+            </div>
           </div>
-          <div className="work-grid">
-            <article className="work-card w-a" data-project="aurum">
-              <div className="work-media" data-cursor="view" aria-hidden="true">
-                <img src="/assets/work/aurum.jpg" alt="" loading="eager" decoding="async" />
-              </div>
-              <div className="work-info">
-                <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Demo Concept</span></div>
-                <h3>Aurum Commerce</h3>
-                <p>A conversion-focused e-commerce concept with a refined product experience and performance-first architecture.</p>
-                <button className="work-link" data-project="aurum">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-              </div>
-            </article>
-      
-            <article className="work-card w-b" data-project="vertex">
-              <div className="work-media" data-cursor="view" aria-hidden="true">
-                <img src="/assets/work/vertex.jpg" alt="" loading="eager" decoding="async" />
-              </div>
-              <div className="work-info">
-                <div className="work-meta"><span className="work-cat">Branding &amp; Creative</span><span className="work-demo">Demo Concept</span></div>
-                <h3>Vertex Brand System</h3>
-                <p>An identity concept exploring geometric precision, metallic accents, and a modular design language.</p>
-                <button className="work-link" data-project="vertex">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-              </div>
-            </article>
-      
-            <article className="work-card w-c" data-project="pulse">
-              <div className="work-media" data-cursor="view" aria-hidden="true">
-                <img src="/assets/work/pulse.jpg" alt="" loading="eager" decoding="async" />
-              </div>
-              <div className="work-info">
-                <div className="work-meta"><span className="work-cat">Video Production</span><span className="work-demo">Demo Concept</span></div>
-                <h3>Pulse Launch Film</h3>
-                <p>A cinematic product launch edit concept with motion graphics, sound design, and social-first formats.</p>
-                <button className="work-link" data-project="pulse">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-              </div>
-            </article>
-      
-            <article className="work-card w-d" data-project="northbeam">
-              <div className="work-media" data-cursor="view" aria-hidden="true">
-                <img src="/assets/work/northbeam.jpg" alt="" loading="eager" decoding="async" />
-              </div>
-              <div className="work-info">
-                <div className="work-meta"><span className="work-cat">Digital Marketing</span><span className="work-demo">Demo Concept</span></div>
-                <h3>Northbeam Social Campaign</h3>
-                <p>A data-driven content campaign concept built for reach, engagement, and measurable brand growth.</p>
-                <button className="work-link" data-project="northbeam">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-      
-      
-      <section className="section" id="pricing">
-        <div className="container">
-          <div className="section-head center">
-            <p className="kicker" data-reveal>05 — Pricing</p>
-            <h2 className="h2" data-split>INVEST IN YOUR <span className="gold-text">DIGITAL GROWTH.</span></h2>
-            <p className="section-sub" data-reveal>Flexible solutions designed for businesses at every stage.</p>
-          </div>
-          <div className="pricing-grid">
-            <article className="price-card">
-              <span className="price-index">Package 01</span><h3>Starter Website</h3><span className="price-from">Starting at</span>
-              <div className="price gold-text"><span className="cur">$</span><span className="price-val" data-value="499">499</span></div>
-              <ul className="price-features">
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Up to 5 Pages</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Responsive Design</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Modern UI/UX</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Contact Form</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Basic On-Page SEO</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Basic Performance Optimization</li>
-              </ul>
-              <a className="btn btn-ghost magnetic" href="#contact" data-service="web-development" data-package="Starter Website">Get Started</a>
-            </article>
-            <article className="price-card popular">
-              <span className="popular-badge">Most Popular</span>
-              <span className="price-index">Package 02</span><h3>Business Website</h3><span className="price-from">Starting at</span>
-              <div className="price gold-text"><span className="cur">$</span><span className="price-val" data-value="899">899</span></div>
-              <ul className="price-features">
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Up to 10 Pages</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Premium UI/UX</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Responsive Development</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>SEO-Friendly Structure</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Contact &amp; Lead Forms</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Performance Optimization</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Basic Integrations</li>
-              </ul>
-              <a className="btn btn-primary magnetic" href="#contact" data-service="web-development" data-package="Business Website">Get Started</a>
-            </article>
-            <article className="price-card">
-              <span className="price-index">Package 03</span><h3>SEO Growth</h3><span className="price-from">Starting at</span>
-              <div className="price gold-text"><span className="cur">$</span><span className="price-val" data-value="299">299</span><span className="per"> / month</span></div>
-              <ul className="price-features">
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Technical SEO Audit</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Keyword Research</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>On-Page SEO</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Content Recommendations</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Monthly Performance Report</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>SEO Improvements</li>
-              </ul>
-              <a className="btn btn-ghost magnetic" href="#contact" data-service="seo" data-package="SEO Growth">Get Started</a>
-            </article>
-            <article className="price-card">
-              <span className="price-index">Package 04</span><h3>Social Media Management</h3><span className="price-from">Starting at</span>
-              <div className="price gold-text"><span className="cur">$</span><span className="price-val" data-value="399">399</span><span className="per"> / month</span></div>
-              <ul className="price-features">
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Social Media Strategy</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>12 Monthly Posts</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>8 Short-Form Videos</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Creative Design</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Content Calendar</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Monthly Reporting</li>
-              </ul>
-              <a className="btn btn-ghost magnetic" href="#contact" data-service="social" data-package="Social Media Management">Get Started</a>
-            </article>
-            <article className="price-card">
-              <span className="price-index">Package 05</span><h3>Video Production</h3><span className="price-from">Starting at</span>
-              <div className="price gold-text"><span className="cur">$</span><span className="price-val" data-value="149">149</span><span className="per"> / video</span></div>
-              <ul className="price-features">
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Professional Video Editing</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Motion Graphics</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Color Grading</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Sound Design</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Social Media Formatting</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Revisions</li>
-              </ul>
-              <a className="btn btn-ghost magnetic" href="#contact" data-service="video" data-package="Video Production">Get Started</a>
-            </article>
-            <article className="price-card">
-              <span className="price-index">Package 06</span><h3>Business Automation</h3><span className="price-from">Starting at</span>
-              <div className="price gold-text"><span className="cur">$</span><span className="price-val" data-value="499">499</span></div>
-              <ul className="price-features">
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Workflow Analysis</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Automation Setup</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Third-Party Integrations</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Lead Automation</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Basic Testing</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l5 5L20 7" /></svg>Documentation</li>
-              </ul>
-              <a className="btn btn-ghost magnetic" href="#contact" data-service="automation" data-package="Business Automation">Get Started</a>
-            </article>
-          </div>
-          <p className="pricing-note" data-reveal>Final pricing depends on project scope and requirements.</p>
-        </div>
-      </section>
-      
-      
-      <section className="section" id="why">
-        <div className="container">
-          <div className="section-head">
-            <p className="kicker" data-reveal>06 — Why Tecpify</p>
-            <h2 className="h2" data-split>WHY BUSINESSES <span className="gold-text">CHOOSE TECPIFY.</span></h2>
-          </div>
-          <div className="why-grid">
-            <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10l4 6-9 12L3 9l4-6z" /><path d="M3 9h18M12 21 8.5 9l2-6M12 21l3.5-12-2-6" /></svg></div><div><span className="why-num">01 — QUALITY FIRST</span><h3>Quality First</h3><p>We focus on quality, performance, and attention to detail.</p></div></div>
-            <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5" /><rect x="10.5" y="10.5" width="3" height="3" /><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4" /></svg></div><div><span className="why-num">02 — MODERN TECHNOLOGY</span><h3>Modern Technology</h3><p>We use modern tools and technologies to deliver effective digital solutions.</p></div></div>
-            <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg></div><div><span className="why-num">03 — CLIENT-FOCUSED APPROACH</span><h3>Client-Focused Approach</h3><p>Every project is designed around the client's actual business goals.</p></div></div>
-            <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 9 9" /><path d="M21 3v6h-6" /></svg></div><div><span className="why-num">04 — LONG-TERM PARTNERSHIP</span><h3>Long-Term Partnership</h3><p>We believe in building lasting relationships, not just delivering projects.</p></div></div>
+
+          <div className="container chapter-panel-block" id="why">
+            <div className="section-head">
+              <p className="kicker" data-reveal>05 — Why Tecpify</p>
+              <h2 className="h2" data-split>WHY BUSINESSES <span className="gold-text">CHOOSE TECPIFY.</span></h2>
+            </div>
+            <div className="why-grid">
+              <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10l4 6-9 12L3 9l4-6z" /><path d="M3 9h18M12 21 8.5 9l2-6M12 21l3.5-12-2-6" /></svg></div><div><span className="why-num">01 — QUALITY FIRST</span><h3>Quality First</h3><p>We focus on quality, performance, and attention to detail.</p></div></div>
+              <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5" /><rect x="10.5" y="10.5" width="3" height="3" /><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4" /></svg></div><div><span className="why-num">02 — MODERN TECHNOLOGY</span><h3>Modern Technology</h3><p>We use modern tools and technologies to deliver effective digital solutions.</p></div></div>
+              <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg></div><div><span className="why-num">03 — CLIENT-FOCUSED APPROACH</span><h3>Client-Focused Approach</h3><p>Every project is designed around the client's actual business goals.</p></div></div>
+              <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 9 9" /><path d="M21 3v6h-6" /></svg></div><div><span className="why-num">04 — LONG-TERM PARTNERSHIP</span><h3>Long-Term Partnership</h3><p>We believe in building lasting relationships, not just delivering projects.</p></div></div>
+            </div>
           </div>
         </div>
       </section>
@@ -565,7 +487,7 @@ export function QwenMarkup() {
       <section className="section" id="testimonials">
         <div className="container">
           <div className="section-head center">
-            <p className="kicker" data-reveal>07 — Testimonials</p>
+            <p className="kicker" data-reveal>06 — Testimonials</p>
             <h2 className="h2" data-split>WHAT OUR <span className="gold-text">CLIENTS SAY.</span></h2>
           </div>
           <div className="t-slider" id="tSlider" data-reveal role="group" aria-roledescription="carousel" aria-label="Client testimonials">
@@ -610,12 +532,12 @@ export function QwenMarkup() {
       <section className="section" id="faq">
         <div className="container">
           <div className="section-head center">
-            <p className="kicker" data-reveal>08 — FAQ</p>
+            <p className="kicker" data-reveal>07 — FAQ</p>
             <h2 className="h2" data-split>FREQUENTLY ASKED <span className="gold-text">QUESTIONS.</span></h2>
           </div>
           <div className="faq-list" data-reveal-group>
             <div className="faq-item"><button className="faq-q" aria-expanded="false">What services does Tecpify offer?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>We offer six core services: Web Development, SEO Optimization, Video Editing &amp; Production, Social Media Marketing, Business Automation, and custom Digital Solutions. Each can be purchased individually or combined into a complete growth package.</p></div></div></div>
-            <div className="faq-item"><button className="faq-q" aria-expanded="false">How much does a website cost?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Starter websites begin at $499 and business websites at $899. Final pricing depends on project scope, number of pages, integrations, and functionality. See our pricing section for illustrative starting prices, or contact us for a tailored quote.</p></div></div></div>
+            <div className="faq-item"><button className="faq-q" aria-expanded="false">How much does a website cost?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Website cost depends on project scope, number of pages, integrations, and functionality. Contact us with your goals and we&apos;ll provide a tailored quote.</p></div></div></div>
             <div className="faq-item"><button className="faq-q" aria-expanded="false">How long does a typical project take?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Most website projects take 1–3 weeks depending on scope and content readiness. Larger custom applications and automation systems are scheduled after a discovery call. Ongoing services like SEO and social media run on monthly cycles.</p></div></div></div>
             <div className="faq-item"><button className="faq-q" aria-expanded="false">Do you provide ongoing website maintenance?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Yes. Website maintenance is part of our Digital Solutions service — including updates, performance monitoring, backups, and content changes — so your site stays fast, secure, and current after launch.</p></div></div></div>
             <div className="faq-item"><button className="faq-q" aria-expanded="false">Can I purchase individual services?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Absolutely. Every service and package is available individually. You can start with a single video, an SEO audit, or one automation workflow, then scale up as your needs grow.</p></div></div></div>
@@ -626,7 +548,7 @@ export function QwenMarkup() {
       </section>
       
       
-      <section className="cta-section" id="cta">
+      <section className="cta-section end-beat" id="cta" data-end-beat="cta">
         <div className="cta-glow" aria-hidden="true"></div>
         <div className="cta-rays" aria-hidden="true"></div>
         <canvas id="ctaCanvas" aria-hidden="true"></canvas>
@@ -639,10 +561,10 @@ export function QwenMarkup() {
           <rect x="110" y="120" width="9" height="9" transform="rotate(45 114 124)" fill="#E8C477" opacity=".6" />
         </svg>
         <div className="container cta-inner">
-          <p className="kicker" data-reveal style={{ justifyContent: "center" }}>Your Next Stage Starts Here</p>
-          <h2 className="h2" data-split>READY TO BUILD <span className="gold-text">SOMETHING GREAT?</span></h2>
-          <p data-reveal>Let's transform your ideas into powerful digital experiences. Your next stage of growth starts here.</p>
-          <div className="cta-buttons" data-reveal>
+          <p className="kicker cta-kicker" style={{ justifyContent: "center" }}>Your Next Stage Starts Here</p>
+          <h2 className="h2 cta-title" data-split>READY TO BUILD <span className="gold-text">SOMETHING GREAT?</span></h2>
+          <p className="cta-copy">Let's transform your ideas into powerful digital experiences. Your next stage of growth starts here.</p>
+          <div className="cta-buttons">
             <a className="btn btn-primary magnetic" href="#contact">Start Your Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
             <a className="btn btn-ghost magnetic" href="#contact">Contact Our Team</a>
           </div>
@@ -650,11 +572,11 @@ export function QwenMarkup() {
         </div>
       </section>
       
-      
-      <section className="section" id="contact">
+      <section className="section chapter-stage chapter" id="contact" data-chapter="contact" data-stage="track">
+        <div className="chapter-panel">
         <div className="container contact-grid">
           <div className="contact-info">
-            <p className="kicker" data-reveal>09 — Contact</p>
+            <p className="kicker" data-reveal>08 — Contact</p>
             <h2 className="h2" data-split>LET'S TALK ABOUT YOUR <span className="gold-text">NEXT PROJECT.</span></h2>
             <p data-reveal>Tell us where you want to go — we'll map the digital route to get you there.</p>
             <div className="c-items" data-reveal-group>
@@ -671,7 +593,7 @@ export function QwenMarkup() {
             <p className="c-response" data-reveal>We typically respond within 24–48 hours.</p>
           </div>
       
-          <form className="contact-form" id="contactForm" noValidate>
+          <form className="contact-form" id="contactForm" data-form-usable="true" noValidate>
             <div className="form-row">
               <div className="field"><label htmlFor="f-name">Full Name <b>*</b></label><input id="f-name" name="name" type="text" placeholder="John Carter" autoComplete="name" required /><small className="f-err">Please enter your full name.</small></div>
               <div className="field"><label htmlFor="f-email">Email Address <b>*</b></label><input id="f-email" name="email" type="email" placeholder="john@company.com" autoComplete="email" required /><small className="f-err">Please enter a valid email address.</small></div>
@@ -695,6 +617,7 @@ export function QwenMarkup() {
             <div className="form-status" id="formStatus" role="status" aria-live="polite"></div>
           </form>
         </div>
+        </div>
       </section>
       </main>
       
@@ -715,7 +638,7 @@ export function QwenMarkup() {
                 <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3" /><path d="m10.5 9.5 4.5 2.5-4.5 2.5z" /></svg></a>
               </div>
             </div>
-            <div className="footer-col"><h4>Quick Links</h4><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#work">Our Work</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
+            <div className="footer-col"><h4>Quick Links</h4><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#work">Our Work</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
             <div className="footer-col"><h4>Our Services</h4><ul><li><a href="#services">Web Development</a></li><li><a href="#services">SEO Optimization</a></li><li><a href="#services">Video Production</a></li><li><a href="#services">Social Media Marketing</a></li><li><a href="#services">Business Automation</a></li><li><a href="#services">Digital Solutions</a></li></ul></div>
             <div className="footer-col"><h4>Contact</h4><ul className="f-contact"><li>hello@tecpify.com</li><li>WhatsApp: +00 000 000 0000</li><li>Worldwide — remote first</li><li>Response within 24–48h</li></ul></div>
           </div>

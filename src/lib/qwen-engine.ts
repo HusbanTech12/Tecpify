@@ -110,8 +110,10 @@ if (!reduced && typeof Lenis !== 'undefined' && hasGSAP) {
   lenis.stop();
 }
 function scrollToEl(el){
-  const y = el.getBoundingClientRect().top + window.scrollY - 78;
-  if (lenis) lenis.scrollTo(y, { duration: 1.3 });
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--nav-h-scrolled').trim();
+  const navOffset = (parseFloat(raw) || 104) + 8;
+  const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navOffset);
+  if (lenis) lenis.scrollTo(y, { duration: 1.25 });
   else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
 }
 
@@ -168,7 +170,7 @@ let loaderDone=false, heroPlayed=false, filmTl=null;
 function forceVisibleContent(all = false){
   if (!hasGSAP) return;
   const vh = window.innerHeight * 1.05;
-  const stuck = $$('[data-reveal], .pillar, .about-visual, .svc-shell, .svc-visual, .work-info, #services .section-sub, #about .kicker, #about .lead, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta, [data-split] .twi');
+  const stuck = $$('[data-reveal], .pillar, .svc-shell, .svc-visual, .work-info, #services .section-sub, #about .kicker, #about .lead, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta, [data-split] .twi, .cta-kicker, .cta-title, .cta-copy, .cta-buttons, #contactForm .field, #contactForm .form-submit');
   stuck.forEach((el)=>{
     if (!all && el.getBoundingClientRect().top > vh) return;
     const op = parseFloat(getComputedStyle(el).opacity);
@@ -234,17 +236,74 @@ function heroIntro(){
     .to('.hero-ctas',{ autoAlpha:1, y:0, duration:.8 },'-=.5')
     .add(()=>$$('.hero-title .gold-text').forEach(w=>w.classList.add('sheen')),'-=.3');
 }
-if (scrollAnim) {
-  gsap.to('.hero-content',{ yPercent:-8, autoAlpha:.35, ease:'none',
-    scrollTrigger:{ trigger:'.hero', start:'top top', end:'bottom top', scrub:1 } });
-  gsap.to('.hero-shade',{ opacity:1.05, ease:'none',
-    scrollTrigger:{ trigger:'.hero', start:'top top', end:'bottom top', scrub:1 } });
+/* ================= PROGRESS / SCROLL STAGE FOUNDATION / NAV ================= */
+const progressBar = $('#progressBar');
+const navLinks = $$('.nav-link');
+const chapterDots = $$('[data-chapter-dot]');
+const STORY_CHAPTERS = ['home', 'about', 'services', 'work', 'contact'];
+let activeChapter = '';
+
+function setActiveChapter(id) {
+  if (!id || id === activeChapter) return;
+  activeChapter = id;
+  document.body.dataset.chapter = id;
+  chapterDots.forEach((dot) => dot.classList.toggle('is-on', dot.getAttribute('data-chapter-dot') === id));
+  navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
 }
 
-/* ================= PROGRESS / CURSOR / NAV ================= */
-const progressBar = $('#progressBar');
+function setStageProgress(id, progress) {
+  const p = Math.max(0, Math.min(1, progress));
+  document.documentElement.style.setProperty('--stage-' + id, p.toFixed(4));
+  if (id === activeChapter) {
+    document.documentElement.style.setProperty('--stage-progress', p.toFixed(4));
+  }
+}
+
 if (hasST) ScrollTrigger.create({ start:0, end:'max', onUpdate:s=>progressBar.style.transform='scaleX('+s.progress+')' });
 else { const u=()=>{const m=document.documentElement.scrollHeight-innerHeight;progressBar.style.transform='scaleX('+(m>0?scrollY/m:0)+')';}; addEventListener('scroll',u,{passive:true}); u(); }
+
+/**
+ * Scroll stage tracking — chapters stay free-scrolling (no pin runway).
+ * Active chapter + progress update for nav dots only.
+ */
+if (scrollAnim && hasST) {
+  const triggers = [];
+  const watchStage = (el, id) => {
+    if (!el) return;
+    triggers.push(
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 55%',
+        end: 'bottom 45%',
+        onEnter: () => setActiveChapter(id),
+        onEnterBack: () => setActiveChapter(id),
+        onToggle: (self) => el.classList.toggle('is-stage-active', self.isActive),
+        onUpdate: (self) => setStageProgress(id, self.progress),
+      })
+    );
+  };
+
+  watchStage($('#home'), 'home');
+  watchStage($('#about'), 'about');
+  watchStage($('#services'), 'services');
+  watchStage($('#work'), 'work');
+  watchStage($('#contact'), 'contact');
+
+  setActiveChapter('home');
+  setStageProgress('home', 0);
+
+  cleanups.push(() => {
+    triggers.forEach((t) => t.kill());
+    STORY_CHAPTERS.forEach((id) => {
+      document.documentElement.style.removeProperty('--stage-' + id);
+      const el = $('#' + id);
+      if (el) el.classList.remove('is-stage-active');
+    });
+    document.documentElement.style.removeProperty('--stage-progress');
+  });
+} else {
+  setActiveChapter('home');
+}
 
 if (animate && finePointer) {
   const cursor=$('#cursor'),dot=$('#cursorDot'),ring=$('#cursorRing');
@@ -264,9 +323,6 @@ if (animate && finePointer) {
 const nav=$('#nav');
 const onScroll=()=>nav.classList.toggle('scrolled',scrollY>40);
 addEventListener('scroll',onScroll,{passive:true}); onScroll();
-const navLinks=$$('.nav-link');
-const activeObs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));}),{rootMargin:'-40% 0px -55% 0px'});
-navLinks.forEach(a=>{const s=$(a.getAttribute('href'));if(s)activeObs.observe(s);});
 const toggle=$('#navToggle'),menu=$('#mobileMenu');
 let menuOpen=false;
 function setMenu(open){
@@ -324,46 +380,70 @@ if (scrollAnim) {
   $$('[data-reveal]').forEach((el) => revealOnScroll(el, { y: 44, duration: 1.05, start: "top 90%" }));
   $$('[data-reveal-group]').forEach((g) => revealOnScroll(g.children, { y: 50, duration: 1, stagger: 0.12, trigger: g, start: "top 88%" }));
   gsap.fromTo(".footer-line i", { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: "power2.inOut", scrollTrigger: { trigger: ".footer", start: "top 90%", once: true } });
-  gsap.to('.logo-watermark',{yPercent:-14,ease:'none',scrollTrigger:{trigger:'#about',start:'top bottom',end:'bottom top',scrub:1.4}});
   $$('[data-count]').forEach(el=>{const end=parseFloat(el.dataset.count);
     ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:()=>{const o={v:0};gsap.to(o,{v:end,duration:2.2,ease:'power2.out',onUpdate:()=>el.textContent=Math.round(o.v)});}});});
 }
 
 /* ================= ABOUT ================= */
 const pillars=$$('.pillar');
-if (scrollAnim) {
+const pillarsRoot = $('.pillars');
+const pillarsLineFill = $('.pillars-line i');
+function lightPillarsUpTo(count){
+  pillars.forEach((p,i)=>p.classList.toggle('is-lit', i < count));
+}
+function syncPillarsFromProgress(progress){
+  if (!pillars.length) return;
+  const last = Math.max(pillars.length - 1, 1);
+  let count = 1;
+  for (let i = 1; i < pillars.length; i++) {
+    if (progress + 0.001 >= i / last) count = i + 1;
+  }
+  lightPillarsUpTo(count);
+}
+if (scrollAnim && pillarsRoot && pillarsLineFill && pillars.length) {
   revealOnScroll(pillars, {
     y: 36,
     duration: 0.9,
     stagger: 0.2,
     trigger: ".pillars",
     start: "top 88%",
-    onEnter: () => pillars.forEach((p, i) => trackTimeout(() => p.classList.add("is-lit"), 300 + i * 280)),
   });
-  {
-    const lineFill = $(".pillars-line i");
-    const pillarsRoot = $(".pillars");
-    if (lineFill && pillarsRoot) {
-      gsap.set(lineFill, { scaleY: 0, transformOrigin: "top" });
-      const lineIO = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((e) => e.isIntersecting)) return;
-          lineIO.disconnect();
-          gsap.to(lineFill, { scaleY: 1, duration: 1.5, ease: "power2.inOut" });
-        },
-        { threshold: 0.08, rootMargin: "0px 0px -10% 0px" }
-      );
-      lineIO.observe(pillarsRoot);
-      cleanups.push(() => lineIO.disconnect());
+  lightPillarsUpTo(0);
+  gsap.set(pillarsLineFill, { scaleY: 0, transformOrigin: "top" });
+  gsap.fromTo(pillarsLineFill,
+    { scaleY: 0 },
+    {
+      scaleY: 1,
+      ease: "none",
+      scrollTrigger: {
+        trigger: pillarsRoot,
+        start: "top 72%",
+        end: "bottom 38%",
+        scrub: 0.55,
+        invalidateOnRefresh: true,
+        onUpdate(self){ syncPillarsFromProgress(self.progress); },
+        onEnter(self){ syncPillarsFromProgress(self.progress); },
+        onEnterBack(self){ syncPillarsFromProgress(self.progress); },
+        onLeave(){ lightPillarsUpTo(pillars.length); },
+        onLeaveBack(){ lightPillarsUpTo(0); },
+      },
     }
-  }
-  revealOnScroll(".about-visual", { y: 50, duration: 1.1, trigger: "#about" });
-  if (hasST) gsap.to('.about-visual',{yPercent:-6,ease:'none',scrollTrigger:{trigger:'#about',start:'top bottom',end:'bottom top',scrub:1.2}});
-} else pillars.forEach(p=>p.classList.add('is-lit'));
+  );
+} else {
+  lightPillarsUpTo(pillars.length);
+  if (pillarsLineFill) pillarsLineFill.style.transform = "none";
+}
 
 /* ================= SERVICES ================= */
 const svcSec = $('#services'), svcCards = $$('.svc-card');
-const setSvcActive = i => svcCards.forEach((c,j)=>c.classList.toggle('is-active', j===i));
+const svcSceneIndex = $('#svcSceneIndex');
+const padScene = (n) => String(n).padStart(2, '0');
+const setSvcActive = (i) => {
+  svcCards.forEach((c, j) => c.classList.toggle('is-active', j === i));
+  if (svcSceneIndex) {
+    svcSceneIndex.textContent = padScene(i + 1) + ' / ' + padScene(svcCards.length || 6);
+  }
+};
 const svcStacked = () => svcSec.classList.contains('svc-stack') || svcSec.classList.contains('svc-lite');
 
 /* premium image lifecycle: reveal on load, graceful fallback to line art */
@@ -442,40 +522,98 @@ if (scrollAnim) {
     mm.add('(min-width: 1024px)', ()=>{
       svcSec.classList.add('svc-stack');
       setSvcActive(0);
+      const head = $('.svc-head-block', svcSec);
+      if (head) {
+        gsap.fromTo(
+          head,
+          { y: 0, autoAlpha: 1 },
+          {
+            y: -48,
+            autoAlpha: 0.12,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#serviceStack',
+              start: 'top 58%',
+              end: 'top 18%',
+              scrub: 0.65,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
       svcCards.forEach((card,i)=>{
         if (i === svcCards.length-1) return;
         const next = svcCards[i+1];
-        const cfg = { trigger:next, start:'top bottom-=60', end:'top top+=160', scrub:.6, invalidateOnRefresh:true };
-        gsap.to(card,{ scale:.955, y:-12, ease:'none', scrollTrigger:Object.assign({},cfg) });
-        gsap.to($('.svc-dim',card),{ opacity:.5, ease:'none', scrollTrigger:Object.assign({},cfg) });
-        ScrollTrigger.create({ trigger:next, start:'top 62%',
+        const cfg = { trigger:next, start:'top bottom-=40', end:'top top+=200', scrub:.7, invalidateOnRefresh:true };
+        /* Scale/dim only — no negative y. Sticky --i offsets keep even peeks; y would lift card 05 above Digital. */
+        gsap.to(card,{ scale:.928, ease:'none', scrollTrigger:Object.assign({},cfg) });
+        gsap.to($('.svc-dim',card),{ opacity:.62, ease:'none', scrollTrigger:Object.assign({},cfg) });
+        const img = $('.svc-img', card);
+        if (img) gsap.to(img, { yPercent: 6, scale: 1.04, ease: 'none', scrollTrigger: Object.assign({}, cfg) });
+        ScrollTrigger.create({ trigger:next, start:'top 58%',
           onEnter:()=>setSvcActive(i+1), onLeaveBack:()=>setSvcActive(i) });
       });
       return ()=>{
         svcSec.classList.remove('svc-stack');
-        svcCards.forEach(c=>{ gsap.set(c,{clearProps:'transform'}); gsap.set($('.svc-dim',c),{clearProps:'opacity'}); });
+        svcCards.forEach(c=>{ gsap.set(c,{clearProps:'transform'}); gsap.set($('.svc-dim',c),{clearProps:'opacity'}); const img=$('.svc-img',c); if(img) gsap.set(img,{clearProps:'transform'}); });
+        if (head) gsap.set(head, { clearProps: 'transform,opacity,visibility' });
       };
     });
     mm.add('(min-width: 768px) and (max-width: 1023px)', ()=>{
       svcSec.classList.add('svc-lite');
       setSvcActive(0);
+      const head = $('.svc-head-block', svcSec);
+      if (head) {
+        gsap.fromTo(
+          head,
+          { y: 0, autoAlpha: 1 },
+          {
+            y: -28,
+            autoAlpha: 0.2,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#serviceStack',
+              start: 'top 62%',
+              end: 'top 22%',
+              scrub: 0.55,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }
       svcCards.forEach((card,i)=>{
         if (i === svcCards.length-1) return;
         const next = svcCards[i+1];
-        const cfg = { trigger:next, start:'top bottom-=40', end:'top top+=140', scrub:.6, invalidateOnRefresh:true };
-        gsap.to(card,{ scale:.985, y:-6, ease:'none', scrollTrigger:Object.assign({},cfg) });
-        gsap.to($('.svc-dim',card),{ opacity:.3, ease:'none', scrollTrigger:Object.assign({},cfg) });
-        ScrollTrigger.create({ trigger:next, start:'top 64%',
+        const cfg = { trigger:next, start:'top bottom-=30', end:'top top+=160', scrub:.65, invalidateOnRefresh:true };
+        gsap.to(card,{ scale:.96, ease:'none', scrollTrigger:Object.assign({},cfg) });
+        gsap.to($('.svc-dim',card),{ opacity:.42, ease:'none', scrollTrigger:Object.assign({},cfg) });
+        ScrollTrigger.create({ trigger:next, start:'top 60%',
           onEnter:()=>setSvcActive(i+1), onLeaveBack:()=>setSvcActive(i) });
       });
       return ()=>{
         svcSec.classList.remove('svc-lite');
         svcCards.forEach(c=>{ gsap.set(c,{clearProps:'transform'}); gsap.set($('.svc-dim',c),{clearProps:'opacity'}); });
+        if (head) gsap.set(head, { clearProps: 'transform,opacity,visibility' });
       };
     });
     mm.add('(max-width: 767px)', ()=>{
       svcCards.forEach(c=>gsap.set(c,{clearProps:'transform'}));
-      return ()=>{};
+      setSvcActive(0);
+      /* Mobile: no sticky pin — scene index follows card visibility */
+      const mobileSceneST = svcCards.map((card, i) =>
+        ScrollTrigger.create({
+          trigger: card,
+          start: 'top 65%',
+          end: 'bottom 35%',
+          onEnter: () => setSvcActive(i),
+          onEnterBack: () => setSvcActive(i),
+        })
+      );
+      if (svcSceneIndex) svcSceneIndex.style.display = 'block';
+      return ()=>{
+        mobileSceneST.forEach((st) => st.kill());
+        if (svcSceneIndex) svcSceneIndex.style.display = '';
+      };
     });
   }
 } else {
@@ -518,33 +656,14 @@ if (scrollAnim && mm && processSec && processRoot && processLineFill && steps.le
       ? { scaleY:0, transformOrigin:'top center' }
       : { scaleX:0, transformOrigin:'left center' });
 
-    const stConfig = vertical
-      /* Mobile: tall vertical list — scrub as each step scrolls through. */
-      ? {
-          trigger: processRoot,
-          start: 'top 72%',
-          end: 'bottom 38%',
-          scrub: 0.55,
-          invalidateOnRefresh: true,
-        }
-      /* Desktop: pin so the line can travel 01→04 with scroll instead of
-         lighting every diamond the moment the block enters.
-         Prefer below the nav; if the block would clip, shift it up so
-         step descriptions stay readable while scrubbing. */
-      : {
-          trigger: processSec,
-          start: () => {
-            const nav = 96;
-            const h = processSec.offsetHeight;
-            const topPad = Math.max(12, Math.min(nav, innerHeight - h - 16));
-            return `top top+=${topPad}`;
-          },
-          end: '+=95%',
-          pin: true,
-          scrub: 0.65,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        };
+    /* Free-scroll scrub — no pin runway (keeps scroll feeling natural). */
+    const stConfig = {
+      trigger: processRoot,
+      start: 'top 72%',
+      end: 'bottom 38%',
+      scrub: 0.55,
+      invalidateOnRefresh: true,
+    };
 
     gsap.fromTo(processLineFill,
       vertical ? { scaleY:0 } : { scaleX:0 },
@@ -603,17 +722,8 @@ if (scrollAnim) {
   });
 }
 
-/* ================= PRICING / WHY ================= */
+/* ================= WHY ================= */
 if (scrollAnim) {
-  ScrollTrigger.batch('.price-card',{start:'top 88%',once:true,onEnter:b=>{
-    gsap.from(b,{y:70,autoAlpha:0,rotationX:8,transformPerspective:1100,transformOrigin:'50% 100%',duration:1.05,stagger:.12,ease:'power3.out',clearProps:'transform'});
-    b.forEach((card,i)=>{
-      const val=$('.price-val',card);
-      gsap.from($('.price',card),{yPercent:60,autoAlpha:0,duration:.8,delay:.3+i*.08,ease:'power3.out'});
-      if(val){const end=parseFloat(val.dataset.value),o={v:0};gsap.to(o,{v:end,duration:1.6,delay:.35+i*.08,ease:'power2.out',onUpdate:()=>val.textContent=Math.round(o.v)});}
-      gsap.from($$('.price-features li',card),{autoAlpha:0,x:-16,stagger:.06,duration:.5,delay:.45+i*.08,ease:'power2.out'});
-    });
-  }});
   ScrollTrigger.batch('.why-card',{start:'top 88%',once:true,onEnter:b=>{
     gsap.from(b,{y:60,autoAlpha:0,rotationY:5,transformPerspective:1000,duration:1,stagger:.14,ease:'power3.out',clearProps:'transform'});
     b.forEach((card,i)=>{
@@ -623,13 +733,8 @@ if (scrollAnim) {
     });
   }});
 }
-$$('.price-card').forEach(el=>el.addEventListener('pointermove',e=>{
-  const r=el.getBoundingClientRect();
-  el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
-  el.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
-},{passive:true}));
 if (animate && finePointer) $$('.magnetic').forEach(btn=>{
-  const s=btn.closest('.price-card')?.14:.24;
+  const s=.24;
   const xTo=gsap.quickTo(btn,'x',{duration:.4,ease:'power3'}),yTo=gsap.quickTo(btn,'y',{duration:.4,ease:'power3'});
   btn.addEventListener('pointermove',e=>{const r=btn.getBoundingClientRect();xTo((e.clientX-r.left-r.width/2)*s);yTo((e.clientY-r.top-r.height/2)*(s+.1));});
   btn.addEventListener('pointerleave',()=>{xTo(0);yTo(0);});
@@ -720,14 +825,123 @@ $('#modalCta').addEventListener('click',()=>{closeProject();const s=$('#f-servic
 $$('.work-link').forEach(b=>b.addEventListener('click',()=>openProject(b.dataset.project)));
 $$('.work-media').forEach(m=>m.addEventListener('click',()=>openProject(m.closest('.work-card').dataset.project)));
 
-/* ================= CTA ================= */
-if (scrollAnim) {
-  $$('.cta-geo .draw').forEach(p=>gsap.fromTo(p,{strokeDasharray:1,strokeDashoffset:1},{strokeDashoffset:0,ease:'none',scrollTrigger:{trigger:'.cta-section',start:'top 80%',end:'center center',scrub:1}}));
-  gsap.fromTo('.cta-geo',{yPercent:8,scale:.94},{yPercent:-8,scale:1.04,ease:'none',scrollTrigger:{trigger:'.cta-section',start:'top bottom',end:'bottom top',scrub:1.2}});
-  gsap.fromTo('.cta-glow',{scale:.8,opacity:.6},{scale:1.15,opacity:1,ease:'none',scrollTrigger:{trigger:'.cta-section',start:'top 80%',end:'center center',scrub:1}});
-  gsap.fromTo('.cta-bridge i',{scaleX:0},{scaleX:1,ease:'none',scrollTrigger:{trigger:'.cta-bridge',start:'top 95%',end:'top 55%',scrub:1}});
-  gsap.fromTo('.cta-bridge b',{rotate:45,scale:0},{rotate:225,scale:1,ease:'none',scrollTrigger:{trigger:'.cta-bridge',start:'top 90%',end:'top 50%',scrub:1}});
+/**
+ * STEP 6 — Closing + contact end beat
+ * CTA resolves as the story finale, then hands off into a usable contact form (no pin trap).
+ */
+const ctaSec = $('#cta');
+const contactSec = $('#contact');
+const contactForm = $('#contactForm');
+
+function setEndBeat(on) {
+  document.body.classList.toggle('is-end-beat', !!on);
 }
+
+if (scrollAnim && hasST && ctaSec) {
+  const endDesktop = matchMedia('(min-width: 769px)').matches;
+  const endScrub = endDesktop ? 0.85 : 0.55;
+
+  ScrollTrigger.create({
+    trigger: ctaSec,
+    start: 'top 75%',
+    endTrigger: contactSec || ctaSec,
+    end: contactSec ? 'bottom bottom' : 'bottom top',
+    onToggle: (self) => setEndBeat(self.isActive || (contactSec && contactSec.classList.contains('is-stage-active'))),
+    onEnter: () => setEndBeat(true),
+    onEnterBack: () => setEndBeat(true),
+    onLeaveBack: () => setEndBeat(false),
+  });
+  if (contactSec) {
+    ScrollTrigger.create({
+      trigger: contactSec,
+      start: 'top 70%',
+      end: 'bottom bottom',
+      onEnter: () => setEndBeat(true),
+      onEnterBack: () => setEndBeat(true),
+    });
+  }
+
+  $$('.cta-geo .draw', ctaSec).forEach((p) =>
+    gsap.fromTo(
+      p,
+      { strokeDasharray: 1, strokeDashoffset: 1 },
+      {
+        strokeDashoffset: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: ctaSec,
+          start: 'top 82%',
+          end: 'center center',
+          scrub: endScrub,
+        },
+      }
+    )
+  );
+
+  gsap.fromTo(
+    '.cta-geo',
+    { yPercent: 8, scale: 0.94, opacity: 0.16 },
+    {
+      yPercent: endDesktop ? -6 : -3,
+      scale: 1.04,
+      opacity: 0.32,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: ctaSec,
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: 1.1,
+      },
+    }
+  );
+
+  gsap.fromTo(
+    '.cta-glow',
+    { scale: 0.72, opacity: 0.35 },
+    {
+      scale: 1.2,
+      opacity: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: ctaSec,
+        start: 'top 85%',
+        end: 'center 42%',
+        scrub: endScrub,
+      },
+    }
+  );
+
+  const finale = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: ctaSec,
+      start: 'top 78%',
+      end: 'bottom 35%',
+      scrub: endScrub,
+      invalidateOnRefresh: true,
+    },
+  });
+
+  const ctaKicker = $('.cta-kicker', ctaSec);
+  const ctaTitle = $('.cta-title', ctaSec);
+  const ctaCopy = $('.cta-copy', ctaSec);
+  const ctaButtons = $('.cta-buttons', ctaSec);
+
+  if (ctaKicker) finale.fromTo(ctaKicker, { y: 28, autoAlpha: 0.15 }, { y: 0, autoAlpha: 1 }, 0);
+  if (ctaTitle) finale.fromTo(ctaTitle, { y: 48, autoAlpha: 0.12, scale: 0.97 }, { y: 0, autoAlpha: 1, scale: 1 }, 0.06);
+  if (ctaCopy) finale.fromTo(ctaCopy, { y: 36, autoAlpha: 0.1 }, { y: 0, autoAlpha: 1 }, 0.16);
+  if (ctaButtons) {
+    finale.fromTo(
+      ctaButtons,
+      { y: 40, autoAlpha: 0.05, scale: 0.96 },
+      { y: 0, autoAlpha: 1, scale: 1 },
+      0.26
+    );
+  }
+  finale.fromTo('.cta-bridge i', { scaleX: 0 }, { scaleX: 1 }, 0.42);
+  finale.fromTo('.cta-bridge b', { rotate: 45, scale: 0 }, { rotate: 225, scale: 1 }, 0.5);
+}
+
 function ctaParticles(){
   const canvas=$('#ctaCanvas'); if(!canvas||reduced)return;
   const ctx=canvas.getContext('2d'); let w,h,ps=[],raf=null,vis=false,t=0;
@@ -744,10 +958,37 @@ function ctaParticles(){
 }
 ctaParticles();
 
-/* ================= CONTACT ================= */
-if (scrollAnim) gsap.from($$('#contactForm .field,#contactForm .form-submit'),{y:30,autoAlpha:0,stagger:.09,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'#contactForm',start:'top 82%',once:true}});
+/* ================= CONTACT (usable track — no pin) ================= */
+if (contactForm) {
+  // Never autoAlpha-hide inputs — keep the form usable at all times.
+  // Only a light shell settle so the end beat still feels intentional.
+  gsap.set(contactForm, { clearProps: 'opacity,visibility' });
+  $$('#contactForm .field, #contactForm .form-submit, #contactForm input, #contactForm select, #contactForm textarea, #contactForm button').forEach((el) => {
+    gsap.killTweensOf(el);
+    gsap.set(el, { clearProps: 'opacity,visibility,transform' });
+  });
+
+  if (scrollAnim && hasST) {
+    gsap.fromTo(
+      contactForm,
+      { y: 28 },
+      {
+        y: 0,
+        duration: 0.85,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: contactForm,
+          start: 'top 88%',
+          once: true,
+        },
+      }
+    );
+  }
+}
+
 (function(){
-  const form=$('#contactForm'),status=$('#formStatus'),btn=$('#formSubmit'); if(!form)return;
+  const form=contactForm,status=$('#formStatus'),btn=$('#formSubmit'); if(!form)return;
   const fields={
     name:{el:$('#f-name'),test:v=>v.trim().length>=2},
     email:{el:$('#f-email'),test:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())},
@@ -798,9 +1039,10 @@ if (hasST) {
       }
     });
     if (mm) mm.revert();
+    document.body.classList.remove('is-end-beat');
     if (hasGSAP) {
       // Clear leftover hide styles so React remounts don't keep opacity:0
-      $$('[data-reveal], .pillar, .about-visual, .svc-shell, .svc-visual, .work-info, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta').forEach((el) => {
+      $$('[data-reveal], .pillar, .svc-shell, .svc-visual, .work-info, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta, .cta-kicker, .cta-title, .cta-copy, .cta-buttons, #contactForm .field, #contactForm .form-submit').forEach((el) => {
         gsap.killTweensOf(el);
         gsap.set(el, { clearProps: "opacity,visibility,transform" });
       });
