@@ -37,6 +37,11 @@ const CONFIG = {
 };
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroVideo = document.querySelector(".hero-video");
+if (heroVideo instanceof HTMLVideoElement && reduced) {
+  heroVideo.pause();
+  heroVideo.removeAttribute("autoplay");
+}
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const isMobile = matchMedia('(max-width: 768px)').matches;
 const hasGSAP = typeof gsap !== 'undefined';
@@ -223,7 +228,6 @@ if (animate) {
 if (animate) {
   gsap.set('.hero-title .w',{ yPercent:120, rotationX:-50 });
   gsap.set(['.hero-kicker','.hero-sub','.hero-ctas'],{ autoAlpha:0, y:26 });
-  gsap.set('.hero-underline',{ scaleX:0 });
 }
 function heroIntro(){
   if (!animate || heroPlayed) return;
@@ -231,11 +235,11 @@ function heroIntro(){
   const tl=gsap.timeline({ defaults:{ ease:'power3.out' } });
   tl.to('.hero-kicker',{ autoAlpha:1, y:0, duration:.7 })
     .to('.hero-title .w',{ yPercent:0, rotationX:0, duration:1.1, stagger:.08, ease:'power4.out' },'-=.4')
-    .to('.hero-underline',{ scaleX:1, duration:.8, ease:'power2.inOut' },'-=.65')
     .to('.hero-sub',{ autoAlpha:1, y:0, duration:.8 },'-=.55')
     .to('.hero-ctas',{ autoAlpha:1, y:0, duration:.8 },'-=.5')
     .add(()=>$$('.hero-title .gold-text').forEach(w=>w.classList.add('sheen')),'-=.3');
 }
+
 /* ================= PROGRESS / SCROLL STAGE FOUNDATION / NAV ================= */
 const progressBar = $('#progressBar');
 const navLinks = $$('.nav-link');

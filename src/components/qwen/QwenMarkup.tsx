@@ -95,6 +95,18 @@ export function QwenMarkup() {
         <div className="hero chapter-panel">
           <div className="hero-film" aria-hidden="true">
             <div className="hero-poster"></div>
+            <video
+              className="hero-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster="/brand/hero-premium.jpg"
+            >
+              <source src="/videos/Logo_reveal_animation_in_darkness_fe27b95c.mp4" type="video/mp4" />
+            </video>
+            <div className="hero-video-light"></div>
             <div className="hero-glow"></div>
           </div>
           <div className="hero-shade" aria-hidden="true"></div>
@@ -107,7 +119,6 @@ export function QwenMarkup() {
               <span className="line"><span className="w gold-text">DIGITAL</span><span className="w gold-text">EXPERIENCES</span></span>
               <span className="line"><span className="w">THAT</span><span className="w">DRIVE</span><span className="w gold-text">GROWTH.</span></span>
             </h1>
-            <div className="hero-underline" aria-hidden="true"></div>
             <p className="hero-sub">From powerful websites to intelligent automation and creative marketing, Tecpify helps ambitious businesses transform ideas into digital success.</p>
             <div className="hero-ctas">
               <a className="btn btn-primary magnetic" href="#services">Explore Our Services <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
