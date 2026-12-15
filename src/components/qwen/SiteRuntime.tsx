@@ -10,8 +10,10 @@ export function SiteRuntime() {
     document.body.classList.add("is-loading");
 
     const dispose = initQwenSite({
-      email: "hello@tecpify.com",
-      formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "",
+      email: "connect@tecpify.com",
+      // Web3Forms key is public by design; browser submit avoids Cloudflare blocks on server fetch.
+      web3formsKey: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || "",
+      formEndpoint: process.env.NEXT_PUBLIC_FORM_ENDPOINT || "/api/contact",
     });
 
     const onLogoError = (event: Event) => {

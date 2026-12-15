@@ -11,13 +11,6 @@ export function QwenMarkup() {
       <div className="grain" aria-hidden="true"></div>
       <div className="ambient" aria-hidden="true"><i className="a1"></i><i className="a2"></i></div>
       <div className="scroll-progress" aria-hidden="true"><i id="progressBar"></i></div>
-      <nav className="chapter-rail" id="chapterRail" aria-label="Page chapters">
-        <a className="chapter-dot" href="#home" data-chapter-dot="home" aria-label="Hero chapter"><span>01</span></a>
-        <a className="chapter-dot" href="#about" data-chapter-dot="about" aria-label="About chapter"><span>02</span></a>
-        <a className="chapter-dot" href="#services" data-chapter-dot="services" aria-label="Services chapter"><span>03</span></a>
-        <a className="chapter-dot" href="#work" data-chapter-dot="work" aria-label="Work chapter"><span>04</span></a>
-        <a className="chapter-dot" href="#contact" data-chapter-dot="contact" aria-label="Contact chapter"><span>05</span></a>
-      </nav>
       <div className="cursor" id="cursor" aria-hidden="true">
         <span className="cursor-ring" id="cursorRing"><span className="cursor-label">VIEW</span></span>
         <span className="cursor-dot" id="cursorDot"></span>
@@ -102,7 +95,6 @@ export function QwenMarkup() {
               loop
               playsInline
               preload="metadata"
-              poster="/brand/hero-premium.jpg"
             >
               <source src="/videos/Logo_reveal_animation_in_darkness_fe27b95c.mp4" type="video/mp4" />
             </video>
@@ -132,40 +124,57 @@ export function QwenMarkup() {
           </div>
         </div>
       </section>
-      
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          <span>INNOVATE.<i>◆</i>AUTOMATE.<i>◆</i>GROW.<i>◆</i>TECPIFY<i>◆</i></span>
-          <span>INNOVATE.<i>◆</i>AUTOMATE.<i>◆</i>GROW.<i>◆</i>TECPIFY<i>◆</i></span>
-          <span>INNOVATE.<i>◆</i>AUTOMATE.<i>◆</i>GROW.<i>◆</i>TECPIFY<i>◆</i></span>
-          <span>INNOVATE.<i>◆</i>AUTOMATE.<i>◆</i>GROW.<i>◆</i>TECPIFY<i>◆</i></span>
-        </div>
-      </div>
 
       <section className="section chapter-stage chapter" id="about" data-chapter="about" data-stage="track">
         <div className="chapter-panel">
-          <div className="container about-grid">
-            <div className="about-copy">
+          <div className="container">
+            <div className="section-head center">
               <p className="kicker" data-reveal>01 — Who We Are</p>
               <h2 className="h2" data-split>WE TURN IDEAS INTO <span className="gold-text">DIGITAL IMPACT.</span></h2>
-              <p className="lead" data-reveal>Tecpify is a digital solutions agency helping businesses build a stronger online presence, improve their digital performance, and grow through innovative technology and creative strategies.</p>
-              <div className="pillars">
-                <div className="pillars-line" aria-hidden="true"><i></i></div>
-                <div className="pillar"><span className="p-dot" aria-hidden="true"></span><span className="pillar-num">01 — INNOVATE</span><h3>Innovate</h3><p>We create modern digital experiences that help brands stand out.</p></div>
-                <div className="pillar"><span className="p-dot" aria-hidden="true"></span><span className="pillar-num">02 — AUTOMATE</span><h3>Automate</h3><p>We simplify business operations through intelligent digital solutions.</p></div>
-                <div className="pillar"><span className="p-dot" aria-hidden="true"></span><span className="pillar-num">03 — GROW</span><h3>Grow</h3><p>We help businesses strengthen their online presence and reach new opportunities.</p></div>
-              </div>
             </div>
-            <figure className="about-visual" data-reveal>
-              <img
-                className="about-img"
-                src="/assets/about/team-group.jpg"
-                alt="Tecpify team working in a conference room — three men and two women in branded polos"
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption className="about-visual-label">Our Team</figcaption>
-            </figure>
+            <div className="about-grid">
+              <div className="about-copy">
+                <p className="lead" data-reveal>Tecpify is a digital solutions agency helping businesses build a stronger online presence, improve their digital performance, and grow through innovative technology and creative strategies.</p>
+                <div className="pillars" role="tablist" aria-label="How Tecpify works">
+                  <div className="pillars-line" aria-hidden="true"><i></i></div>
+                  <button type="button" className="pillar is-active is-lit" role="tab" aria-selected="true" data-about-img="/assets/about/team-group.jpg" data-about-alt="Tecpify team working in a conference room — three men and two women in branded polos">
+                    <span className="p-dot" aria-hidden="true"></span>
+                    <span className="pillar-num">01 — Innovate</span>
+                    <p>We create modern digital experiences that help brands stand out.</p>
+                  </button>
+                  <button type="button" className="pillar" role="tab" aria-selected="false" data-about-img="/assets/about/automate.jpg" data-about-alt="Tecpify specialists building intelligent automation solutions">
+                    <span className="p-dot" aria-hidden="true"></span>
+                    <span className="pillar-num">02 — Automate</span>
+                    <p>We simplify business operations through intelligent digital solutions.</p>
+                  </button>
+                  <button type="button" className="pillar" role="tab" aria-selected="false" data-about-img="/assets/about/grow.jpg" data-about-alt="Tecpify team planning growth strategies for clients">
+                    <span className="p-dot" aria-hidden="true"></span>
+                    <span className="pillar-num">03 — Grow</span>
+                    <p>We help businesses strengthen their online presence and reach new opportunities.</p>
+                  </button>
+                </div>
+                <a className="about-more" href="#contact" data-reveal>Let&apos;s build together <span aria-hidden="true">→</span></a>
+              </div>
+              <figure className="about-visual is-live" data-reveal>
+                <img
+                  className="about-img is-shown"
+                  src="/assets/about/team-group.jpg"
+                  alt="Tecpify team working in a conference room — three men and two women in branded polos"
+                  loading="eager"
+                  decoding="async"
+                  data-about-primary
+                />
+                <img
+                  className="about-img"
+                  src="/assets/about/innovate.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  data-about-secondary
+                />
+              </figure>
+            </div>
           </div>
         </div>
       </section>
@@ -173,7 +182,7 @@ export function QwenMarkup() {
       <section className="section chapter-stage chapter" id="services" data-chapter="services" data-stage="stack">
         <div className="chapter-panel">
         <div className="container">
-          <div className="section-head svc-head-block">
+          <div className="section-head center svc-head-block">
             <p className="kicker" data-reveal>02 — What We Do</p>
             <h2 className="h2" data-split>EVERYTHING YOUR BUSINESS <span className="gold-text">NEEDS TO GROW.</span></h2>
             <p className="section-sub" data-reveal>Powerful digital solutions designed to build, optimize, and scale your business.</p>
@@ -422,65 +431,69 @@ export function QwenMarkup() {
       
       <section className="section chapter-stage chapter" id="work" data-chapter="work" data-stage="track">
         <div className="chapter-panel">
-          <div className="container">
-            <div className="section-head">
-              <p className="kicker" data-reveal>04 — Our Work</p>
-              <h2 className="h2" data-split>WORK THAT <span className="gold-text">SPEAKS FOR ITSELF.</span></h2>
-              <p className="work-note" data-reveal>Selected concept work below is demonstration material showcasing our capabilities — not completed client projects.</p>
+          <div className="work-rail" aria-label="Featured projects">
+            <div className="container">
+              <div className="section-head center">
+                <p className="kicker" data-reveal>04 — Our Work</p>
+                <h2 className="h2" data-split>WORK THAT <span className="gold-text">SPEAKS FOR ITSELF.</span></h2>
+                <p className="work-note" data-reveal>Selected live websites built for real businesses — explore the full experience on each project.</p>
+              </div>
             </div>
-            <div className="work-grid">
-              <article className="work-card w-a" data-project="aurum">
-                <div className="work-media" data-cursor="view" aria-hidden="true">
-                  <img src="/assets/work/aurum.jpg" alt="" loading="eager" decoding="async" />
-                </div>
-                <div className="work-info">
-                  <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Demo Concept</span></div>
-                  <h3>Aurum Commerce</h3>
-                  <p>A conversion-focused e-commerce concept with a refined product experience and performance-first architecture.</p>
-                  <button className="work-link" data-project="aurum">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-                </div>
-              </article>
-        
-              <article className="work-card w-b" data-project="vertex">
-                <div className="work-media" data-cursor="view" aria-hidden="true">
-                  <img src="/assets/work/vertex.jpg" alt="" loading="eager" decoding="async" />
-                </div>
-                <div className="work-info">
-                  <div className="work-meta"><span className="work-cat">Branding &amp; Creative</span><span className="work-demo">Demo Concept</span></div>
-                  <h3>Vertex Brand System</h3>
-                  <p>An identity concept exploring geometric precision, metallic accents, and a modular design language.</p>
-                  <button className="work-link" data-project="vertex">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-                </div>
-              </article>
-        
-              <article className="work-card w-c" data-project="pulse">
-                <div className="work-media" data-cursor="view" aria-hidden="true">
-                  <img src="/assets/work/pulse.jpg" alt="" loading="eager" decoding="async" />
-                </div>
-                <div className="work-info">
-                  <div className="work-meta"><span className="work-cat">Video Production</span><span className="work-demo">Demo Concept</span></div>
-                  <h3>Pulse Launch Film</h3>
-                  <p>A cinematic product launch edit concept with motion graphics, sound design, and social-first formats.</p>
-                  <button className="work-link" data-project="pulse">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-                </div>
-              </article>
-        
-              <article className="work-card w-d" data-project="northbeam">
-                <div className="work-media" data-cursor="view" aria-hidden="true">
-                  <img src="/assets/work/northbeam.jpg" alt="" loading="eager" decoding="async" />
-                </div>
-                <div className="work-info">
-                  <div className="work-meta"><span className="work-cat">Digital Marketing</span><span className="work-demo">Demo Concept</span></div>
-                  <h3>Northbeam Social Campaign</h3>
-                  <p>A data-driven content campaign concept built for reach, engagement, and measurable brand growth.</p>
-                  <button className="work-link" data-project="northbeam">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-                </div>
-              </article>
+            <div className="work-rail-viewport">
+              <div className="work-rail-track">
+                <article className="work-card" data-project="alliancepay">
+                  <div className="work-media" data-cursor="view">
+                    <img src="/assets/work/alliancepay.jpg" alt="AlliancePay POS platform homepage hero" loading="eager" decoding="async" />
+                  </div>
+                  <div className="work-info">
+                    <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Live Site</span></div>
+                    <h3>AlliancePay</h3>
+                    <p>A complete retail POS platform for independent stores — checkout, inventory, staff tools, and multi-location reporting.</p>
+                    <button className="work-link" data-project="alliancepay" type="button">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                  </div>
+                </article>
+
+                <article className="work-card" data-project="motorgleam">
+                  <div className="work-media" data-cursor="view">
+                    <img src="/assets/work/motorgleam.jpg" alt="Elite Motors luxury dealership homepage hero" loading="eager" decoding="async" />
+                  </div>
+                  <div className="work-info">
+                    <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Live Site</span></div>
+                    <h3>Elite Motors</h3>
+                    <p>A premium automotive dealership site with cinematic hero visuals, inventory browsing, and conversion-focused CTAs.</p>
+                    <button className="work-link" data-project="motorgleam" type="button">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                  </div>
+                </article>
+
+                <article className="work-card" data-project="shipsmart">
+                  <div className="work-media" data-cursor="view">
+                    <img src="/assets/work/shipsmart.jpg" alt="Ship Smart Solutions logistics homepage hero" loading="eager" decoding="async" />
+                  </div>
+                  <div className="work-info">
+                    <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Live Site</span></div>
+                    <h3>Ship Smart Solutions</h3>
+                    <p>An enterprise freight and logistics site with live tracking UI, service modes, and quote-driven conversion flows.</p>
+                    <button className="work-link" data-project="shipsmart" type="button">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                  </div>
+                </article>
+
+                <article className="work-card" data-project="shoppk">
+                  <div className="work-media" data-cursor="view">
+                    <img src="/assets/work/shoppk.jpg" alt="Shop.pk premium ecommerce homepage hero" loading="eager" decoding="async" />
+                  </div>
+                  <div className="work-info">
+                    <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Live Site</span></div>
+                    <h3>Shop.pk</h3>
+                    <p>A premium ecommerce storefront with curated collections, lookbook CTAs, and a polished shopping experience.</p>
+                    <button className="work-link" data-project="shoppk" type="button">View Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                  </div>
+                </article>
+              </div>
             </div>
           </div>
 
           <div className="container chapter-panel-block" id="why">
-            <div className="section-head">
+            <div className="section-head center">
               <p className="kicker" data-reveal>05 — Why Tecpify</p>
               <h2 className="h2" data-split>WHY BUSINESSES <span className="gold-text">CHOOSE TECPIFY.</span></h2>
             </div>
@@ -495,55 +508,10 @@ export function QwenMarkup() {
       </section>
       
       
-      <section className="section" id="testimonials">
-        <div className="container">
-          <div className="section-head center">
-            <p className="kicker" data-reveal>06 — Testimonials</p>
-            <h2 className="h2" data-split>WHAT OUR <span className="gold-text">CLIENTS SAY.</span></h2>
-          </div>
-          <div className="t-slider" id="tSlider" data-reveal role="group" aria-roledescription="carousel" aria-label="Client testimonials">
-            <div className="t-viewport" id="tViewport">
-              <span className="t-quote" id="tQuote" aria-hidden="true">&ldquo;</span>
-              <div className="t-track" id="tTrack">
-                <figure className="t-slide active" aria-label="Testimonial 1 of 3">
-                  <span className="t-badge">Placeholder</span>
-                  <div className="t-stars" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg></div>
-                  <blockquote>“Tecpify transformed our online presence. The new website is fast, elegant, and built to convert — exactly what our brand needed.”</blockquote>
-                  <figcaption><span className="t-name">Sarah Mitchell</span><span className="t-role">Marketing Director — Sample Client Co.</span></figcaption>
-                </figure>
-                <figure className="t-slide" aria-label="Testimonial 2 of 3">
-                  <span className="t-badge">Placeholder</span>
-                  <div className="t-stars" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg></div>
-                  <blockquote>“Their automation work saved our team hours every single week. Clear communication, clean execution, and real business impact.”</blockquote>
-                  <figcaption><span className="t-name">David Chen</span><span className="t-role">Operations Lead — Example Ventures</span></figcaption>
-                </figure>
-                <figure className="t-slide" aria-label="Testimonial 3 of 3">
-                  <span className="t-badge">Placeholder</span>
-                  <div className="t-stars" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg></div>
-                  <blockquote>“From strategy to delivery, the process was seamless. Tecpify feels like an extension of our own team — a true long-term partner.”</blockquote>
-                  <figcaption><span className="t-name">Amara Okafor</span><span className="t-role">Founder — Demo Brand Studio</span></figcaption>
-                </figure>
-              </div>
-            </div>
-            <div className="t-progress" aria-hidden="true"><i id="tBar"></i></div>
-            <div className="t-controls">
-              <div className="t-arrows">
-                <button className="t-arrow" id="tPrev" aria-label="Previous testimonial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
-                <button className="t-arrow" id="tNext" aria-label="Next testimonial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
-              </div>
-              <div className="t-dots" id="tDots" aria-label="Choose testimonial"></div>
-              <span className="t-count" id="tCount" aria-live="polite">01 / 03</span>
-            </div>
-          </div>
-          <p className="t-note">Testimonials shown are placeholders for layout preview. Verified client reviews will be published here.</p>
-        </div>
-      </section>
-      
-      
       <section className="section" id="faq">
         <div className="container">
           <div className="section-head center">
-            <p className="kicker" data-reveal>07 — FAQ</p>
+            <p className="kicker" data-reveal>06 — FAQ</p>
             <h2 className="h2" data-split>FREQUENTLY ASKED <span className="gold-text">QUESTIONS.</span></h2>
           </div>
           <div className="faq-list" data-reveal-group>
@@ -560,26 +528,14 @@ export function QwenMarkup() {
       
       
       <section className="cta-section end-beat" id="cta" data-end-beat="cta">
-        <div className="cta-glow" aria-hidden="true"></div>
-        <div className="cta-rays" aria-hidden="true"></div>
-        <canvas id="ctaCanvas" aria-hidden="true"></canvas>
-        <svg className="cta-geo" viewBox="0 0 600 600" aria-hidden="true">
-          <path className="draw" pathLength="1" d="M60 200 L160 100 H540" />
-          <path className="draw" pathLength="1" d="M540 100 V260 L410 390 H300 V510" />
-          <path className="draw" pathLength="1" d="M200 280 H350 L440 190" />
-          <path className="draw" pathLength="1" d="M120 420 L200 340 H300" />
-          <rect x="470" y="440" width="12" height="12" transform="rotate(45 476 446)" fill="#D6A64C" opacity=".7" />
-          <rect x="110" y="120" width="9" height="9" transform="rotate(45 114 124)" fill="#E8C477" opacity=".6" />
-        </svg>
         <div className="container cta-inner">
-          <p className="kicker cta-kicker" style={{ justifyContent: "center" }}>Your Next Stage Starts Here</p>
+          <p className="kicker cta-kicker">Your Next Stage Starts Here</p>
           <h2 className="h2 cta-title" data-split>READY TO BUILD <span className="gold-text">SOMETHING GREAT?</span></h2>
-          <p className="cta-copy">Let's transform your ideas into powerful digital experiences. Your next stage of growth starts here.</p>
+          <p className="cta-copy">Let&apos;s transform your ideas into powerful digital experiences. Your next stage of growth starts here.</p>
           <div className="cta-buttons">
             <a className="btn btn-primary magnetic" href="#contact">Start Your Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
             <a className="btn btn-ghost magnetic" href="#contact">Contact Our Team</a>
           </div>
-          <div className="cta-bridge" aria-hidden="true"><i></i><b></b></div>
         </div>
       </section>
       
@@ -587,13 +543,13 @@ export function QwenMarkup() {
         <div className="chapter-panel">
         <div className="container contact-grid">
           <div className="contact-info">
-            <p className="kicker" data-reveal>08 — Contact</p>
+            <p className="kicker" data-reveal>07 — Contact</p>
             <h2 className="h2" data-split>LET'S TALK ABOUT YOUR <span className="gold-text">NEXT PROJECT.</span></h2>
             <p data-reveal>Tell us where you want to go — we'll map the digital route to get you there.</p>
             <div className="c-items" data-reveal-group>
-              <div className="c-item"><span className="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span><div><small>Business Email</small><a href="mailto:hello@tecpify.com">hello@tecpify.com</a></div></div>
-              <div className="c-item"><span className="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg></span><div><small>WhatsApp</small><a href="https://wa.me/000000000000" target="_blank" rel="noopener">+00 000 000 0000</a></div></div>
-              <div className="c-item"><span className="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z" /></svg></span><div><small>Location</small><span className="val">Working worldwide — remote first</span></div></div>
+              <div className="c-item"><span className="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span><div><small>Business Email</small><a href="mailto:connect@tecpify.com">connect@tecpify.com</a></div></div>
+              <div className="c-item"><span className="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg></span><div><small>Phone / WhatsApp</small><a href="https://wa.me/923100118238" target="_blank" rel="noopener">0310-0118238</a></div></div>
+              <div className="c-item"><span className="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z" /></svg></span><div><small>Location</small><span className="val">Karachi, Pakistan</span></div></div>
             </div>
             <div className="socials" data-reveal>
               <a href="#" aria-label="LinkedIn (add profile URL)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 11v5M8 8v.01M12 16v-5" /><path d="M12 13c0-1.5 1-2.5 2.5-2.5S17 11.5 17 13v3" /></svg></a>
@@ -635,12 +591,10 @@ export function QwenMarkup() {
       
       <footer className="footer">
         <div className="container">
-          <div className="footer-line" aria-hidden="true"><i></i></div>
           <div className="footer-grid" data-reveal-group>
             <div className="footer-brand">
               <img className="brand-img" src="/brand/tecpify-logo.png" alt="Tecpify logo" loading="lazy" />
-              <span className="brand-fallback" aria-hidden="true" style={{ fontSize: "1.4rem", marginBottom: "1.2rem" }}>TEC<b>PIFY</b></span>
-              <p className="footer-tag">INNOVATE. AUTOMATE. GROW.</p>
+              <span className="brand-fallback" aria-hidden="true" style={{ fontSize: "1.05rem", marginBottom: "1.1rem" }}>TEC<b>PIFY</b></span>
               <p>A digital solutions and creative technology agency helping ambitious businesses build, optimize, and scale their digital presence.</p>
               <div className="socials">
                 <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 11v5M8 8v.01M12 16v-5" /><path d="M12 13c0-1.5 1-2.5 2.5-2.5S17 11.5 17 13v3" /></svg></a>
@@ -651,7 +605,7 @@ export function QwenMarkup() {
             </div>
             <div className="footer-col"><h4>Quick Links</h4><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#work">Our Work</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
             <div className="footer-col"><h4>Our Services</h4><ul><li><a href="#services">Web Development</a></li><li><a href="#services">SEO Optimization</a></li><li><a href="#services">Video Production</a></li><li><a href="#services">Social Media Marketing</a></li><li><a href="#services">Business Automation</a></li><li><a href="#services">Digital Solutions</a></li></ul></div>
-            <div className="footer-col"><h4>Contact</h4><ul className="f-contact"><li>hello@tecpify.com</li><li>WhatsApp: +00 000 000 0000</li><li>Worldwide — remote first</li><li>Response within 24–48h</li></ul></div>
+            <div className="footer-col"><h4>Contact</h4><ul className="f-contact"><li><a href="mailto:connect@tecpify.com">connect@tecpify.com</a></li><li><a href="https://wa.me/923100118238" target="_blank" rel="noopener">0310-0118238</a></li><li>Karachi, Pakistan</li><li>Response within 24–48h</li></ul></div>
           </div>
           <div className="footer-bottom">
             <p>© 2026 Tecpify. All Rights Reserved.</p>
@@ -669,8 +623,11 @@ export function QwenMarkup() {
           <h3 id="modalTitle"></h3>
           <p id="modalDesc"></p>
           <div className="modal-scope" id="modalScope"></div>
-          <p className="modal-demo-note">This is a demonstration concept created to showcase our capabilities — not a completed client project.</p>
-          <button className="btn btn-primary" id="modalCta">Build Something Like This <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+          <p className="modal-demo-note" id="modalNote" hidden></p>
+          <div className="modal-actions">
+            <a className="btn btn-primary" id="modalLive" href="#" target="_blank" rel="noopener noreferrer">Visit Live Site <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            <button className="btn btn-ghost" id="modalCta" type="button">Build Something Like This</button>
+          </div>
         </div>
       </dialog>
     </>

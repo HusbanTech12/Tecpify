@@ -11,6 +11,20 @@ html {
   scroll-behavior: auto;
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
 body {
   min-height: 100%;
+}
+
+/* Prevent iOS zoom on form focus without blowing up nav/CTA button type */
+@media (max-width: 768px) {
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
 }

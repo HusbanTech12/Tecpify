@@ -47,7 +47,7 @@ const footer = `
 js = js.replace(
   /const CONFIG = \{[\s\S]*?\};/,
   `const CONFIG = {
-  email: userConfig.email ?? "hello@tecpify.com",
+  email: userConfig.email ?? "connect@tecpify.com",
   formEndpoint: userConfig.formEndpoint ?? "",
   heroVideo: {
     mp4: userConfig.heroVideo?.mp4 ?? "",
