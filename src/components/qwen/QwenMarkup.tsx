@@ -1,5 +1,7 @@
 "use client";
 
+import { blogPosts } from "@/lib/blog";
+
 /**
  * Qwen design markup — structural port of the reference HTML.
  * Interactions are initialized by SiteRuntime.
@@ -52,6 +54,7 @@ export function QwenMarkup() {
             <a className="nav-link" href="#about">About</a>
             <a className="nav-link" href="#services">Services</a>
             <a className="nav-link" href="#work">Our Work</a>
+            <a className="nav-link" href="#blog">Blog</a>
             <a className="nav-link" href="#contact">Contact</a>
           </nav>
           <div className="nav-actions">
@@ -71,7 +74,8 @@ export function QwenMarkup() {
           <a className="m-link" href="#about"><i>02</i>About</a>
           <a className="m-link" href="#services"><i>03</i>Services</a>
           <a className="m-link" href="#work"><i>04</i>Our Work</a>
-          <a className="m-link" href="#contact"><i>05</i>Contact</a>
+          <a className="m-link" href="#blog"><i>05</i>Blog</a>
+          <a className="m-link" href="#contact"><i>06</i>Contact</a>
         </nav>
         <a className="btn btn-primary" href="#contact">Let's Talk</a>
         <button className="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle theme">
@@ -87,17 +91,16 @@ export function QwenMarkup() {
       <section className="hero-stage chapter-stage chapter" id="home" data-chapter="home" data-stage="track">
         <div className="hero chapter-panel">
           <div className="hero-film" aria-hidden="true">
-            <div className="hero-poster"></div>
-            <video
-              className="hero-video"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-            >
-              <source src="/videos/Logo_reveal_animation_in_darkness_fe27b95c.mp4" type="video/mp4" />
-            </video>
+            <img
+              className="hero-poster-frame"
+              src="/videos/frame_video01_play/frame_0001.webp"
+              alt=""
+              width={1920}
+              height={1088}
+              decoding="async"
+              fetchPriority="high"
+            />
+            <canvas className="hero-sequence" id="heroSequence"></canvas>
             <div className="hero-video-light"></div>
             <div className="hero-glow"></div>
           </div>
@@ -491,18 +494,50 @@ export function QwenMarkup() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="container chapter-panel-block" id="why">
-            <div className="section-head center">
-              <p className="kicker" data-reveal>05 — Why Tecpify</p>
-              <h2 className="h2" data-split>WHY BUSINESSES <span className="gold-text">CHOOSE TECPIFY.</span></h2>
-            </div>
-            <div className="why-grid">
-              <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10l4 6-9 12L3 9l4-6z" /><path d="M3 9h18M12 21 8.5 9l2-6M12 21l3.5-12-2-6" /></svg></div><div><span className="why-num">01 — QUALITY FIRST</span><h3>Quality First</h3><p>We focus on quality, performance, and attention to detail.</p></div></div>
-              <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5" /><rect x="10.5" y="10.5" width="3" height="3" /><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4" /></svg></div><div><span className="why-num">02 — MODERN TECHNOLOGY</span><h3>Modern Technology</h3><p>We use modern tools and technologies to deliver effective digital solutions.</p></div></div>
-              <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg></div><div><span className="why-num">03 — CLIENT-FOCUSED APPROACH</span><h3>Client-Focused Approach</h3><p>Every project is designed around the client's actual business goals.</p></div></div>
-              <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 9 9" /><path d="M21 3v6h-6" /></svg></div><div><span className="why-num">04 — LONG-TERM PARTNERSHIP</span><h3>Long-Term Partnership</h3><p>We believe in building lasting relationships, not just delivering projects.</p></div></div>
-            </div>
+      <section className="section" id="blog">
+        <div className="container">
+          <div className="section-head center">
+            <p className="kicker" data-reveal>05 — Blog</p>
+            <h2 className="h2" data-split>IDEAS THAT <span className="gold-text">MOVE BUSINESS FORWARD.</span></h2>
+            <p className="section-sub" data-reveal>Sample articles on websites, search, and automation. Replace these with published Tecpify posts.</p>
+          </div>
+          <div className="blog-grid" data-reveal-group>
+            {blogPosts.map((post) => (
+              <article className="blog-card" data-blog={post.slug} key={post.slug}>
+                <button className="blog-media" type="button" data-blog={post.slug} data-cursor="view" aria-label={`Read sample article: ${post.title}`}>
+                  <img src={post.image} alt={post.imageAlt} loading="lazy" decoding="async" />
+                </button>
+                <div className="blog-info">
+                  <div className="blog-meta">
+                    <span className="work-cat">{post.category}</span>
+                    <span className="work-demo">Sample</span>
+                  </div>
+                  <h3>{post.title}</h3>
+                  <p>{post.excerpt}</p>
+                  <button className="work-link blog-link" type="button" data-blog={post.slug}>
+                    Read Article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="why">
+        <div className="container">
+          <div className="section-head center">
+            <p className="kicker" data-reveal>06 — Why Tecpify</p>
+            <h2 className="h2" data-split>WHY BUSINESSES <span className="gold-text">CHOOSE TECPIFY.</span></h2>
+          </div>
+          <div className="why-grid">
+            <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10l4 6-9 12L3 9l4-6z" /><path d="M3 9h18M12 21 8.5 9l2-6M12 21l3.5-12-2-6" /></svg></div><div><span className="why-num">01 — QUALITY FIRST</span><h3>Quality First</h3><p>We focus on quality, performance, and attention to detail.</p></div></div>
+            <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5" /><rect x="10.5" y="10.5" width="3" height="3" /><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4" /></svg></div><div><span className="why-num">02 — MODERN TECHNOLOGY</span><h3>Modern Technology</h3><p>We use modern tools and technologies to deliver effective digital solutions.</p></div></div>
+            <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg></div><div><span className="why-num">03 — CLIENT-FOCUSED APPROACH</span><h3>Client-Focused Approach</h3><p>Every project is designed around the client's actual business goals.</p></div></div>
+            <div className="why-card"><span className="sweep" aria-hidden="true"></span><div className="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 9 9" /><path d="M21 3v6h-6" /></svg></div><div><span className="why-num">04 — LONG-TERM PARTNERSHIP</span><h3>Long-Term Partnership</h3><p>We believe in building lasting relationships, not just delivering projects.</p></div></div>
           </div>
         </div>
       </section>
@@ -511,7 +546,7 @@ export function QwenMarkup() {
       <section className="section" id="faq">
         <div className="container">
           <div className="section-head center">
-            <p className="kicker" data-reveal>06 — FAQ</p>
+            <p className="kicker" data-reveal>07 — FAQ</p>
             <h2 className="h2" data-split>FREQUENTLY ASKED <span className="gold-text">QUESTIONS.</span></h2>
           </div>
           <div className="faq-list" data-reveal-group>
@@ -543,7 +578,7 @@ export function QwenMarkup() {
         <div className="chapter-panel">
         <div className="container contact-grid">
           <div className="contact-info">
-            <p className="kicker" data-reveal>07 — Contact</p>
+            <p className="kicker" data-reveal>08 — Contact</p>
             <h2 className="h2" data-split>LET'S TALK ABOUT YOUR <span className="gold-text">NEXT PROJECT.</span></h2>
             <p data-reveal>Tell us where you want to go — we'll map the digital route to get you there.</p>
             <div className="c-items" data-reveal-group>
@@ -603,7 +638,7 @@ export function QwenMarkup() {
                 <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3" /><path d="m10.5 9.5 4.5 2.5-4.5 2.5z" /></svg></a>
               </div>
             </div>
-            <div className="footer-col"><h4>Quick Links</h4><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#work">Our Work</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
+            <div className="footer-col"><h4>Quick Links</h4><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#work">Our Work</a></li><li><a href="#blog">Blog</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
             <div className="footer-col"><h4>Our Services</h4><ul><li><a href="#services">Web Development</a></li><li><a href="#services">SEO Optimization</a></li><li><a href="#services">Video Production</a></li><li><a href="#services">Social Media Marketing</a></li><li><a href="#services">Business Automation</a></li><li><a href="#services">Digital Solutions</a></li></ul></div>
             <div className="footer-col"><h4>Contact</h4><ul className="f-contact"><li><a href="mailto:connect@tecpify.com">connect@tecpify.com</a></li><li><a href="https://wa.me/923100118238" target="_blank" rel="noopener">0310-0118238</a></li><li>Karachi, Pakistan</li><li>Response within 24–48h</li></ul></div>
           </div>
@@ -627,6 +662,23 @@ export function QwenMarkup() {
           <div className="modal-actions">
             <a className="btn btn-primary" id="modalLive" href="#" target="_blank" rel="noopener noreferrer">Visit Live Site <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
             <button className="btn btn-ghost" id="modalCta" type="button">Build Something Like This</button>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog className="project-modal blog-modal" id="blogModal" data-lenis-prevent aria-labelledby="blogModalTitle">
+        <button className="modal-close" id="blogModalClose" aria-label="Close article">✕</button>
+        <div className="modal-media" id="blogModalMedia" aria-hidden="true"></div>
+        <div className="modal-body">
+          <div className="blog-meta">
+            <span className="work-cat" id="blogModalCat"></span>
+            <span className="work-demo">Sample</span>
+          </div>
+          <h3 id="blogModalTitle"></h3>
+          <div className="blog-article" id="blogModalBody"></div>
+          <div className="modal-actions">
+            <button className="btn btn-primary" id="blogModalCta" type="button">Discuss This Topic</button>
+            <button className="btn btn-ghost" id="blogModalBack" type="button">Back to Blog</button>
           </div>
         </div>
       </dialog>

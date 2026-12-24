@@ -5,6 +5,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { applyTheme, getStoredTheme, resolveTheme, toggleTheme } from "@/lib/theme";
+import { initHeroSequence } from "@/lib/hero-sequence";
+import { blogPosts } from "@/lib/blog";
 
 export type QwenConfig = {
   email?: string;
@@ -68,44 +70,7 @@ const trackTimeout = (fn, ms) => {
   return id;
 };
 
-const heroVideo = document.querySelector(".hero-video");
-if (heroVideo instanceof HTMLVideoElement) {
-  if (reduced) {
-    heroVideo.pause();
-    heroVideo.removeAttribute("autoplay");
-  } else {
-    heroVideo.preload = isMobile ? "metadata" : "auto";
-    const tryPlay = () => {
-      heroVideo.muted = true;
-      const playPromise = heroVideo.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
-      }
-    };
-    const pauseVideo = () => {
-      if (!heroVideo.paused) heroVideo.pause();
-    };
-    if (heroVideo.readyState >= 2) tryPlay();
-    else heroVideo.addEventListener("loadeddata", tryPlay, { once: true });
-    const onVis = () => {
-      if (document.hidden) pauseVideo();
-      else if (heroVideo.paused) tryPlay();
-    };
-    document.addEventListener("visibilitychange", onVis);
-    cleanups.push(() => document.removeEventListener("visibilitychange", onVis));
-    /* Pause decode work when the hero leaves the viewport */
-    const videoIO = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.some((e) => e.isIntersecting && e.intersectionRatio > 0.12);
-        if (visible) tryPlay();
-        else pauseVideo();
-      },
-      { threshold: [0, 0.12, 0.35], rootMargin: "40px 0px" }
-    );
-    videoIO.observe(heroVideo);
-    cleanups.push(() => videoIO.disconnect());
-  }
-}
+cleanups.push(initHeroSequence({ reduced, isMobile, scrollAnim }));
 
 /**
  * Hide → show when visible. Uses IntersectionObserver (not ScrollTrigger) so
@@ -162,19 +127,19 @@ if (!reduced && typeof Lenis !== 'undefined' && hasGSAP) {
    * so GSAP scrub + video don't fight the browser compositor.
    */
   lenis = new Lenis({
-    duration: isMobile || coarsePointer ? 0.85 : 1.05,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    autoRaf: false,
+    lerp: isMobile || coarsePointer ? 0.14 : 0.1,
     smoothWheel: true,
     syncTouch: false,
-    touchMultiplier: 1.35,
-    wheelMultiplier: isMobile ? 0.9 : 1,
+    touchMultiplier: 1.2,
+    wheelMultiplier: 1,
     autoResize: true,
   });
   if (hasST) lenis.on('scroll', ScrollTrigger.update);
   lenisTicker = (t) => lenis.raf(t * 1000);
   gsap.ticker.add(lenisTicker);
-  /* Default lag smoothing feels smoother under load than lagSmoothing(0). */
-  if (!isMobile && !coarsePointer) gsap.ticker.lagSmoothing(500, 33);
+  /* Lenis + GSAP stay in sync when lag smoothing is disabled. */
+  gsap.ticker.lagSmoothing(0);
   lenis.stop();
   document.documentElement.classList.add('lenis');
   cleanups.push(() => {
@@ -326,7 +291,7 @@ function heroIntro(){
 /* ================= PROGRESS / SCROLL STAGE FOUNDATION / NAV ================= */
 const progressBar = $('#progressBar');
 const navLinks = $$('.nav-link');
-const STORY_CHAPTERS = ['home', 'about', 'services', 'work', 'contact'];
+const STORY_CHAPTERS = ['home', 'about', 'services', 'work', 'blog', 'contact'];
 let activeChapter = '';
 
 function setActiveChapter(id) {
@@ -372,6 +337,7 @@ if (scrollAnim && hasST) {
   watchStage($('#about'), 'about');
   watchStage($('#services'), 'services');
   watchStage($('#work'), 'work');
+  watchStage($('#blog'), 'blog');
   watchStage($('#contact'), 'contact');
 
   setActiveChapter('home');
@@ -1121,6 +1087,44 @@ modal.addEventListener('cancel',e=>{e.preventDefault();closeProject();});
 $('#modalCta').addEventListener('click',()=>{closeProject();const s=$('#f-service');if(s)s.value=modalService;setTimeout(()=>scrollToEl($('#contact')),340);});
 $$('.work-link').forEach(b=>b.addEventListener('click',()=>openProject(b.dataset.project)));
 $$('.work-media').forEach(m=>m.addEventListener('click',()=>openProject(m.closest('.work-card').dataset.project)));
+
+/* ================= BLOG MODAL ================= */
+const blogModal=$('#blogModal');
+let blogClosing=false, blogService='other';
+function openBlog(slug){
+  const post=blogPosts.find((item)=>item.slug===slug);
+  const card=$('.blog-card[data-blog="'+slug+'"]');
+  if(!post||!card||!blogModal)return;
+  $('#blogModalMedia').innerHTML=$('.blog-media',card).innerHTML;
+  $('#blogModalCat').textContent=post.category;
+  $('#blogModalTitle').textContent=post.title;
+  const body=$('#blogModalBody');
+  body.innerHTML='';
+  post.body.forEach((paragraph)=>{
+    const p=document.createElement('p');
+    p.textContent=paragraph;
+    body.appendChild(p);
+  });
+  blogService=post.service;
+  if(typeof blogModal.showModal==='function')blogModal.showModal();else blogModal.setAttribute('open','');
+  if(lenis)lenis.stop(); document.body.classList.add('menu-open');
+  if(animate){gsap.fromTo(blogModal,{autoAlpha:0,scale:.93,y:30},{autoAlpha:1,scale:1,y:0,duration:.6,ease:'power3.out',clearProps:'transform'});}
+}
+function closeBlog(){
+  if(!blogModal||blogClosing)return;
+  const done=()=>{if(typeof blogModal.close==='function')blogModal.close();else blogModal.removeAttribute('open');blogClosing=false;};
+  if(animate){blogClosing=true;gsap.to(blogModal,{autoAlpha:0,scale:.95,y:18,duration:.32,ease:'power2.in',onComplete:()=>{gsap.set(blogModal,{clearProps:'all'});done();}});}
+  else done();
+}
+if(blogModal){
+  blogModal.addEventListener('close',()=>{document.body.classList.remove('menu-open');if(lenis&&!menuOpen)lenis.start();});
+  $('#blogModalClose').addEventListener('click',closeBlog);
+  $('#blogModalBack').addEventListener('click',closeBlog);
+  blogModal.addEventListener('click',e=>{if(e.target===blogModal)closeBlog();});
+  blogModal.addEventListener('cancel',e=>{e.preventDefault();closeBlog();});
+  $('#blogModalCta').addEventListener('click',()=>{closeBlog();const s=$('#f-service');if(s)s.value=blogService;setTimeout(()=>scrollToEl($('#contact')),340);});
+  $$('.blog-link, .blog-media').forEach((el)=>el.addEventListener('click',()=>openBlog(el.dataset.blog)));
+}
 
 /**
  * STEP 6 — Closing + contact end beat
