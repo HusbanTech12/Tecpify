@@ -99,6 +99,9 @@ export function QwenMarkup() {
               height={725}
               decoding="async"
               fetchPriority="high"
+              onError={(event) => {
+                event.currentTarget.style.display = "none";
+              }}
             />
             <video
               className="hero-sequence"

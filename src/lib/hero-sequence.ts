@@ -447,7 +447,10 @@ function createFallbackRenderer(
       inflight.add(index);
       busy += 1;
       void fetch(frameUrl(clipDir(clip, isMobile), index), { cache: "force-cache" })
-        .then((response) => response.blob())
+        .then((response) => {
+          if (!response.ok) throw new Error("frame fetch failed");
+          return response.blob();
+        })
         .then((blob) => createImageBitmap(blob))
         .then((bitmap) => {
           if (disposed || token !== clipToken) {
