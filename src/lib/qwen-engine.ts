@@ -128,11 +128,11 @@ if (!reduced && typeof Lenis !== 'undefined' && hasGSAP) {
    */
   lenis = new Lenis({
     autoRaf: false,
-    lerp: isMobile || coarsePointer ? 0.14 : 0.1,
+    lerp: isMobile || coarsePointer ? 0.28 : 0.24,
     smoothWheel: true,
     syncTouch: false,
-    touchMultiplier: 1.2,
-    wheelMultiplier: 1,
+    touchMultiplier: 1,
+    wheelMultiplier: 0.95,
     autoResize: true,
   });
   if (hasST) lenis.on('scroll', ScrollTrigger.update);
@@ -208,7 +208,7 @@ let loaderDone=false, heroPlayed=false, filmTl=null;
 function forceVisibleContent(all = false){
   if (!hasGSAP) return;
   const vh = window.innerHeight * 1.05;
-  const stuck = $$('[data-reveal], .pillar, .svc-shell, .svc-visual, .work-info, #services .section-sub, #about .kicker, #about .lead, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta, [data-split] .twi, .cta-kicker, .cta-title, .cta-copy, .cta-buttons, #contactForm .field, #contactForm .form-submit, .hero-kicker, .hero-sub, .hero-ctas, .hero-title .w');
+  const stuck = $$('[data-reveal], .pillar, .svc-shell, .svc-visual, .work-info, #services .section-sub, #about .kicker, #about .lead, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta, [data-split] .twi, .cta-kicker, .cta-title, .cta-copy, .cta-buttons, #contactForm .field, #contactForm .form-submit, .hero-kicker, .hero-title .w');
   stuck.forEach((el)=>{
     if (!all && el.getBoundingClientRect().top > vh) return;
     const op = parseFloat(getComputedStyle(el).opacity);
@@ -229,44 +229,65 @@ function killLoader(){
   if (lenis) lenis.start();
   heroIntro();
   if (hasST) {
-    /* Settle ScrollTrigger after Lenis/layout — fewer refreshes on mobile. */
     ScrollTrigger.refresh();
-    requestAnimationFrame(() => ScrollTrigger.refresh());
-    trackTimeout(() => ScrollTrigger.refresh(), isMobile ? 220 : 120);
-    if (!isMobile) trackTimeout(() => ScrollTrigger.refresh(), 450);
+    trackTimeout(() => ScrollTrigger.refresh(), isMobile ? 180 : 140);
   }
   // Safety nets: in-view first, then everything so nothing stays blank
   trackTimeout(() => forceVisibleContent(false), 1600);
   trackTimeout(() => forceVisibleContent(true), 4000);
 }
 $('#loaderSkip').addEventListener('click',()=>{ if(filmTl)filmTl.progress(1); killLoader(); });
-trackTimeout(killLoader, 5200);
-if (animate) {
+const introSeen = (() => {
+  try { return sessionStorage.getItem('tecpify-intro-seen') === '1'; } catch { return false; }
+})();
+trackTimeout(killLoader, introSeen ? 400 : 2200);
+if (introSeen) {
+  killLoader();
+} else if (animate) {
   gsap.set('.loader-logo',{ clipPath:'inset(0 0 100% 0)', autoAlpha:0 });
   gsap.set('.loader-word .lwi',{ yPercent:110 });
   gsap.set('.loader-tag span',{ autoAlpha:0, y:10 });
   gsap.set('.ls-draw',{ strokeDasharray:1, strokeDashoffset:1 });
   gsap.set('.loader-skip',{ autoAlpha:0 });
   filmTl = gsap.timeline({ defaults:{ ease:'power3.out' } });
-  filmTl.to('.loader-skip',{ autoAlpha:1, duration:.4 },.2)
-    .to('.ls-draw',{ strokeDashoffset:0, duration:1, stagger:.15, ease:'power2.inOut' },.15)
-    .fromTo('#loaderSweep',{ x:-260 },{ x:260, duration:.75, ease:'power2.inOut' },.9)
-    .to('.loader-symbol',{ autoAlpha:.22, scale:.92, duration:.55 },1.35)
-    .to('.loader-logo',{ autoAlpha:1, clipPath:'inset(0 0 0% 0)', duration:.8, ease:'power3.inOut' },1.4)
-    .to('.loader-word .lwi',{ yPercent:0, duration:.65, stagger:.1 },1.45)
-    .fromTo('#loaderSweep',{ x:-260 },{ x:260, duration:.65, ease:'power2.inOut' },1.6)
-    .to('.loader-tag span',{ autoAlpha:1, y:0, duration:.35, stagger:.02 },1.9)
-    .to('.loader-stage,.loader-tag,.loader-skip',{ autoAlpha:0, y:-20, duration:.4, ease:'power2.in' },2.55)
-    .add(()=>{ loader.style.transition='none'; gsap.to(loader,{ yPercent:-100, duration:.8, ease:'power4.inOut', onComplete:killLoader }); },2.8);
+  filmTl.to('.loader-skip',{ autoAlpha:1, duration:.25 },.08)
+    .to('.ls-draw',{ strokeDashoffset:0, duration:.45, stagger:.08, ease:'power2.inOut' },.08)
+    .fromTo('#loaderSweep',{ x:-260 },{ x:260, duration:.4, ease:'power2.inOut' },.42)
+    .to('.loader-symbol',{ autoAlpha:.22, scale:.92, duration:.28 },.62)
+    .to('.loader-logo',{ autoAlpha:1, clipPath:'inset(0 0 0% 0)', duration:.38, ease:'power3.inOut' },.64)
+    .to('.loader-word .lwi',{ yPercent:0, duration:.32, stagger:.06 },.66)
+    .to('.loader-tag span',{ autoAlpha:1, y:0, duration:.22, stagger:.012 },.82)
+    .to('.loader-stage,.loader-tag,.loader-skip',{ autoAlpha:0, y:-16, duration:.22, ease:'power2.in' },1.05)
+    .add(()=>{ loader.style.transition='none'; gsap.to(loader,{ yPercent:-100, duration:.38, ease:'power4.inOut', onComplete:killLoader }); },1.12);
 } else {
-  addEventListener('load',()=>trackTimeout(killLoader,120));
-  trackTimeout(killLoader,800);
+  addEventListener('load',()=>trackTimeout(killLoader,80));
+  trackTimeout(killLoader,400);
 }
+try { sessionStorage.setItem('tecpify-intro-seen', '1'); } catch {}
 
 /* ================= HERO INTRO + SCROLL ================= */
 if (animate) {
-  gsap.set('.hero-title .w',{ yPercent: isMobile ? 80 : 120, rotationX: isMobile ? 0 : -50 });
-  gsap.set(['.hero-kicker','.hero-sub','.hero-ctas'],{ autoAlpha:0, y: isMobile ? 16 : 26 });
+  gsap.set('.hero-copy.is-active .hero-title .w',{ yPercent: isMobile ? 80 : 120, rotationX: isMobile ? 0 : -50 });
+  gsap.set('.hero-copy.is-active .hero-kicker',{ autoAlpha:0, y: isMobile ? 16 : 26 });
+}
+function showHeroCopy(clipId){
+  const copies = $$('.hero-copy');
+  copies.forEach((copy) => {
+    const active = copy.getAttribute('data-hero-copy') === String(clipId);
+    copy.classList.toggle('is-active', active);
+    copy.hidden = !active;
+  });
+  const active = $('.hero-copy.is-active');
+  if (!active) return;
+  const words = $$('.hero-title .w', active);
+  const kicker = $('.hero-kicker', active);
+  if (!animate) {
+    gsap.set([kicker, ...words], { autoAlpha: 1, y: 0, yPercent: 0, rotationX: 0 });
+    return;
+  }
+  gsap.fromTo(kicker, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.out' });
+  gsap.fromTo(words, { yPercent: 90, rotationX: isMobile ? 0 : -40 }, { yPercent: 0, rotationX: 0, duration: .7, stagger: .05, ease: 'power4.out' });
+  words.forEach((w) => { if (w.classList.contains('gold-text')) w.classList.add('sheen'); });
 }
 function heroIntro(){
   if (!animate || heroPlayed) return;
@@ -275,18 +296,23 @@ function heroIntro(){
     defaults:{ ease:'power3.out' },
     onComplete:() => forceVisibleContent(false),
   });
-  tl.to('.hero-kicker',{ autoAlpha:1, y:0, duration: isMobile ? .45 : .7 })
-    .to('.hero-title .w',{ yPercent:0, rotationX:0, duration: isMobile ? .7 : 1.1, stagger: isMobile ? .05 : .08, ease:'power4.out' },'-=.35')
-    .to('.hero-sub',{ autoAlpha:1, y:0, duration: isMobile ? .5 : .8 },'-=.45')
-    .to('.hero-ctas',{ autoAlpha:1, y:0, duration: isMobile ? .5 : .8, clearProps: 'transform' },'-=.4')
-    .add(()=>$$('.hero-title .gold-text').forEach(w=>w.classList.add('sheen')),'-=.25');
+  tl.to('.hero-copy.is-active .hero-kicker',{ autoAlpha:1, y:0, duration: isMobile ? .45 : .7 })
+    .to('.hero-copy.is-active .hero-title .w',{ yPercent:0, rotationX:0, duration: isMobile ? .7 : 1.1, stagger: isMobile ? .05 : .08, ease:'power4.out' },'-=.35')
+    .add(()=>$$('.hero-copy.is-active .hero-title .gold-text').forEach(w=>w.classList.add('sheen')),'-=.25');
   /* Hard fallback if the timeline is interrupted (Strict Mode / tab switch). */
   trackTimeout(() => {
-    gsap.set(['.hero-kicker','.hero-sub','.hero-ctas','.hero-title .w'], {
+    gsap.set(['.hero-copy.is-active .hero-kicker','.hero-copy.is-active .hero-title .w'], {
       autoAlpha: 1, y: 0, yPercent: 0, rotationX: 0, clearProps: 'transform'
     });
   }, isMobile ? 1600 : 2800);
 }
+const onHeroClipChange = (event) => {
+  const clipId = event?.detail?.clipId || 1;
+  if (!heroPlayed && clipId === 1) return;
+  showHeroCopy(clipId);
+};
+window.addEventListener('hero-clip-change', onHeroClipChange);
+cleanups.push(() => window.removeEventListener('hero-clip-change', onHeroClipChange));
 
 /* ================= PROGRESS / SCROLL STAGE FOUNDATION / NAV ================= */
 const progressBar = $('#progressBar');
@@ -916,11 +942,6 @@ if (scrollAnim && mm && workRail && workViewport && workTrack && workCards.lengt
   const getEnd = (vhPerCard) =>
     '+=' + Math.round(Math.max(cardCount * innerHeight * vhPerCard, innerHeight * 1.2, 720));
 
-  const snapToCard = (progress) => {
-    if (cardCount <= 1) return 0;
-    return Math.round(progress * lastIndex) / lastIndex;
-  };
-
   const syncCardFocus = (progress) => {
     const pos = progress * lastIndex;
     const active = Math.round(pos);
@@ -951,12 +972,6 @@ if (scrollAnim && mm && workRail && workViewport && workTrack && workCards.lengt
           pinSpacing: pin,
           anticipatePin: pin ? 1 : 0,
           invalidateOnRefresh: true,
-          snap: {
-            snapTo: snapToCard,
-            duration: { min: 0.12, max: 0.32 },
-            delay: 0.04,
-            ease: 'power1.inOut',
-          },
           onUpdate(self) { syncCardFocus(self.progress); },
           onRefresh(self) { syncCardFocus(self.progress); },
         },

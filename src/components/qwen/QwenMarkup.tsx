@@ -95,12 +95,22 @@ export function QwenMarkup() {
               className="hero-poster-frame"
               src="/videos/frame_video01_play/frame_0001.webp"
               alt=""
-              width={1920}
-              height={1088}
+              width={1280}
+              height={725}
               decoding="async"
               fetchPriority="high"
             />
-            <canvas className="hero-sequence" id="heroSequence"></canvas>
+            <video
+              className="hero-sequence"
+              id="heroVideo"
+              muted
+              playsInline
+              preload="none"
+              disablePictureInPicture
+              aria-hidden="true"
+              hidden
+            />
+            <canvas className="hero-sequence hero-sequence-fallback" id="heroSequence"></canvas>
             <div className="hero-video-light"></div>
             <div className="hero-glow"></div>
           </div>
@@ -108,16 +118,29 @@ export function QwenMarkup() {
           <div className="hero-tint" aria-hidden="true"></div>
 
           <div className="container hero-content">
-            <p className="kicker hero-kicker">Digital Innovation Agency</p>
-            <h1 className="hero-title">
-              <span className="line"><span className="w">WE</span><span className="w">BUILD</span></span>
-              <span className="line"><span className="w gold-text">DIGITAL</span><span className="w gold-text">EXPERIENCES</span></span>
-              <span className="line"><span className="w">THAT</span><span className="w">DRIVE</span><span className="w gold-text">GROWTH.</span></span>
-            </h1>
-            <p className="hero-sub">From powerful websites to intelligent automation and creative marketing, Tecpify helps ambitious businesses transform ideas into digital success.</p>
-            <div className="hero-ctas">
-              <a className="btn btn-primary magnetic" href="#services">Explore Our Services <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
-              <a className="btn btn-ghost magnetic" href="#contact">Start Your Project</a>
+            <div className="hero-copy is-active" data-hero-copy="1">
+              <p className="kicker hero-kicker">Digital Innovation Agency</p>
+              <h1 className="hero-title">
+                <span className="line"><span className="w">WE</span><span className="w">BUILD</span></span>
+                <span className="line"><span className="w gold-text">DIGITAL</span><span className="w gold-text">EXPERIENCES</span></span>
+                <span className="line"><span className="w">THAT</span><span className="w">DRIVE</span><span className="w gold-text">GROWTH.</span></span>
+              </h1>
+            </div>
+            <div className="hero-copy" data-hero-copy="2" hidden>
+              <p className="kicker hero-kicker">Inside Tecpify</p>
+              <h2 className="hero-title">
+                <span className="line"><span className="w">STEP</span><span className="w">INSIDE</span></span>
+                <span className="line"><span className="w gold-text">WHERE</span><span className="w gold-text">IDEAS</span></span>
+                <span className="line"><span className="w">TAKE</span><span className="w gold-text">FORM.</span></span>
+              </h2>
+            </div>
+            <div className="hero-copy" data-hero-copy="3" hidden>
+              <p className="kicker hero-kicker">The Team At Work</p>
+              <h2 className="hero-title">
+                <span className="line"><span className="w">REAL</span><span className="w">PEOPLE.</span></span>
+                <span className="line"><span className="w gold-text">REAL</span><span className="w gold-text">PRODUCTS.</span></span>
+                <span className="line"><span className="w">BUILT</span><span className="w">TO</span><span className="w gold-text">GROW.</span></span>
+              </h2>
             </div>
           </div>
 
@@ -163,7 +186,7 @@ export function QwenMarkup() {
                   className="about-img is-shown"
                   src="/assets/about/team-group.jpg"
                   alt="Tecpify team working in a conference room — three men and two women in branded polos"
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   data-about-primary
                 />
@@ -232,7 +255,7 @@ export function QwenMarkup() {
                       <path d="M312 226h36M312 238h24" stroke="currentColor" strokeWidth={1.2} opacity=".5" />
                     </g>
                   </svg>
-                  <img className="svc-img" src="/assets/services/web-development.jpg" alt="Premium black and gold 3D render of floating glass browser interfaces for web development" loading="eager" decoding="async" style={{ objectPosition: "50% 46%" }} />
+                  <img className="svc-img" src="/assets/services/web-development.jpg" alt="Premium black and gold 3D render of floating glass browser interfaces for web development" loading="lazy" decoding="async" style={{ objectPosition: "50% 46%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
@@ -265,7 +288,7 @@ export function QwenMarkup() {
                       <rect x="256" y="228" width="18" height="14" fill="#2A2A2A" stroke="none" /><rect x="284" y="212" width="18" height="30" fill="#4A3B1E" stroke="none" /><rect x="312" y="196" width="18" height="46" fill="url(#mockGold)" stroke="none" /><rect x="340" y="206" width="18" height="36" fill="#6B5426" stroke="none" /><rect x="368" y="184" width="18" height="58" fill="#E8C477" stroke="none" />
                     </g>
                   </svg>
-                  <img className="svc-img" src="/assets/services/seo-optimization.jpg" alt="Premium black and gold 3D render of a golden magnifying glass over a rising growth chart for SEO optimization" loading="eager" decoding="async" style={{ objectPosition: "50% 52%" }} />
+                  <img className="svc-img" src="/assets/services/seo-optimization.jpg" alt="Premium black and gold 3D render of a golden magnifying glass over a rising growth chart for SEO optimization" loading="lazy" decoding="async" style={{ objectPosition: "50% 52%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
@@ -297,7 +320,7 @@ export function QwenMarkup() {
                       <g className="a-play"><path d="M74 196v76" stroke="url(#mockGold)" strokeWidth={2} /><path d="M67 196h14l-7 10z" fill="url(#mockGold)" stroke="none" /></g>
                     </g>
                   </svg>
-                  <img className="svc-img" src="/assets/services/video-production.jpg" alt="Premium black and gold cinematic render of a golden film strip, play symbol and editing timeline for video production" loading="eager" decoding="async" style={{ objectPosition: "50% 58%" }} />
+                  <img className="svc-img" src="/assets/services/video-production.jpg" alt="Premium black and gold cinematic render of a golden film strip, play symbol and editing timeline for video production" loading="lazy" decoding="async" style={{ objectPosition: "50% 58%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
@@ -331,7 +354,7 @@ export function QwenMarkup() {
                       <rect x="150" y="266" width="126" height="6" rx="3" fill="currentColor" opacity=".25" stroke="none" />
                     </g>
                   </svg>
-                  <img className="svc-img" src="/assets/services/social-media-marketing.jpg" alt="Premium black and gold 3D render of connected golden network nodes and floating social content cards for social media marketing" loading="eager" decoding="async" style={{ objectPosition: "50% 44%" }} />
+                  <img className="svc-img" src="/assets/services/social-media-marketing.jpg" alt="Premium black and gold 3D render of connected golden network nodes and floating social content cards for social media marketing" loading="lazy" decoding="async" style={{ objectPosition: "50% 44%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
@@ -365,7 +388,7 @@ export function QwenMarkup() {
                       <path d="M64 68h20M64 80h13M176 144h20M176 156h13M282 220h20M282 232h13" opacity=".55" />
                     </g>
                   </svg>
-                  <img className="svc-img" src="/assets/services/business-automation.jpg" alt="Premium black and gold 3D render of interlocking golden gears, light paths and a robotic arm for business automation" loading="eager" decoding="async" style={{ objectPosition: "50% 50%" }} />
+                  <img className="svc-img" src="/assets/services/business-automation.jpg" alt="Premium black and gold 3D render of interlocking golden gears, light paths and a robotic arm for business automation" loading="lazy" decoding="async" style={{ objectPosition: "50% 50%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
@@ -400,7 +423,7 @@ export function QwenMarkup() {
                     <circle className="a-pulse" cx="316" cy="206" r="5" fill="#E8C477" style={{ animationDelay: "1.2s" }} />
                     <circle className="a-pulse" cx="124" cy="206" r="5" fill="#E8C477" style={{ animationDelay: "1.8s" }} />
                   </svg>
-                  <img className="svc-img" src="/assets/services/digital-solutions.jpg" alt="Premium black and gold 3D render of layered chamfered gold plates and a glowing lattice core for digital solutions" loading="eager" decoding="async" style={{ objectPosition: "50% 46%" }} />
+                  <img className="svc-img" src="/assets/services/digital-solutions.jpg" alt="Premium black and gold 3D render of layered chamfered gold plates and a glowing lattice core for digital solutions" loading="lazy" decoding="async" style={{ objectPosition: "50% 46%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
@@ -446,7 +469,7 @@ export function QwenMarkup() {
               <div className="work-rail-track">
                 <article className="work-card" data-project="alliancepay">
                   <div className="work-media" data-cursor="view">
-                    <img src="/assets/work/alliancepay.jpg" alt="AlliancePay POS platform homepage hero" loading="eager" decoding="async" />
+                    <img src="/assets/work/alliancepay.jpg" alt="AlliancePay POS platform homepage hero" loading="lazy" decoding="async" />
                   </div>
                   <div className="work-info">
                     <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Live Site</span></div>
@@ -458,7 +481,7 @@ export function QwenMarkup() {
 
                 <article className="work-card" data-project="motorgleam">
                   <div className="work-media" data-cursor="view">
-                    <img src="/assets/work/motorgleam.jpg" alt="Elite Motors luxury dealership homepage hero" loading="eager" decoding="async" />
+                    <img src="/assets/work/motorgleam.jpg" alt="Elite Motors luxury dealership homepage hero" loading="lazy" decoding="async" />
                   </div>
                   <div className="work-info">
                     <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Live Site</span></div>
@@ -470,7 +493,7 @@ export function QwenMarkup() {
 
                 <article className="work-card" data-project="shipsmart">
                   <div className="work-media" data-cursor="view">
-                    <img src="/assets/work/shipsmart.jpg" alt="Ship Smart Solutions logistics homepage hero" loading="eager" decoding="async" />
+                    <img src="/assets/work/shipsmart.jpg" alt="Ship Smart Solutions logistics homepage hero" loading="lazy" decoding="async" />
                   </div>
                   <div className="work-info">
                     <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Live Site</span></div>
@@ -482,7 +505,7 @@ export function QwenMarkup() {
 
                 <article className="work-card" data-project="shoppk">
                   <div className="work-media" data-cursor="view">
-                    <img src="/assets/work/shoppk.jpg" alt="Shop.pk premium ecommerce homepage hero" loading="eager" decoding="async" />
+                    <img src="/assets/work/shoppk.jpg" alt="Shop.pk premium ecommerce homepage hero" loading="lazy" decoding="async" />
                   </div>
                   <div className="work-info">
                     <div className="work-meta"><span className="work-cat">Web Development</span><span className="work-demo">Live Site</span></div>

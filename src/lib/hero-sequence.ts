@@ -1,8 +1,18 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-export const HERO_FRAME_COUNT = 301;
-export const HERO_FRAME_DIR = "/videos/frame_video01_play";
+export type HeroClipId = 1 | 2 | 3;
+
+type HeroClip = {
+  id: HeroClipId;
+  frameCount: number;
+  dir: string;
+  dirSm: string;
+  srcW: number;
+  srcH: number;
+  maxDecodeW: number;
+  sharp: boolean;
+};
 
 type HeroSequenceOptions = {
   reduced: boolean;
@@ -10,11 +20,55 @@ type HeroSequenceOptions = {
   scrollAnim: boolean;
 };
 
+type BufferSettings = {
+  lookAhead: number;
+  lookBehind: number;
+  maxCached: number;
+  concurrency: number;
+};
+
+const HERO_CLIPS: HeroClip[] = [
+  {
+    id: 1,
+    frameCount: 265,
+    dir: "/videos/frame_video01_play",
+    dirSm: "/videos/frame_video01_play",
+    srcW: 1280,
+    srcH: 725,
+    maxDecodeW: 1280,
+    sharp: false,
+  },
+  {
+    id: 2,
+    frameCount: 78,
+    dir: "/videos/frame_video02_play",
+    dirSm: "/videos/frame_video02_play_sm",
+    srcW: 1440,
+    srcH: 810,
+    maxDecodeW: 1440,
+    sharp: true,
+  },
+  {
+    id: 3,
+    frameCount: 241,
+    dir: "/videos/frame_video03_play",
+    dirSm: "/videos/frame_video03_play_sm",
+    srcW: 1440,
+    srcH: 810,
+    maxDecodeW: 1440,
+    sharp: true,
+  },
+];
+
+const TOTAL_FRAMES = HERO_CLIPS.reduce((sum, clip) => sum + clip.frameCount, 0);
+const FRAME_VERSION = "20261225-1440";
+
 const SEQUENCE_WORKER_SOURCE = `
 let canvas, ctx;
 const cache = new Map();
 const inflight = new Set();
 const queue = [];
+const prefetch = { dirBase: "", frames: new Map(), inflight: new Set(), token: 0, count: 0 };
 let current = 0;
 let drawn = -1;
 let concurrency = 2;
@@ -23,17 +77,23 @@ let lookAhead = 8;
 let lookBehind = 3;
 let decodeW = 0;
 let decodeH = 0;
-let frameCount = 301;
+let frameCount = 265;
 let dirBase = "";
+let sharp = false;
 let disposed = false;
+let clipToken = 0;
+let announced = false;
 
 function frameUrl(index) {
-  return dirBase + "/frame_" + String(index + 1).padStart(4, "0") + ".webp";
+  return dirBase + "/frame_" + String(index + 1).padStart(4, "0") + ".webp?v=20261225-1440";
 }
 
 function nearestReady(index) {
   if (cache.has(index)) return index;
-  for (let offset = 1; offset <= 16; offset += 1) {
+  if (cache.has(index - 1)) return index - 1;
+  if (cache.has(index + 1)) return index + 1;
+  if (drawn >= 0 && cache.has(drawn) && Math.abs(drawn - index) <= 8) return drawn;
+  for (let offset = 2; offset <= 10; offset += 1) {
     if (cache.has(index - offset)) return index - offset;
     if (cache.has(index + offset)) return index + offset;
   }
@@ -60,7 +120,10 @@ function paint() {
   if (!bitmap) return;
   drawCover(bitmap);
   drawn = readyIndex;
-  self.postMessage({ type: "painted", index: readyIndex });
+  if (!announced) {
+    announced = true;
+    self.postMessage({ type: "painted", index: readyIndex });
+  }
 }
 
 function evictDistant(center) {
@@ -74,16 +137,25 @@ function evictDistant(center) {
   }
 }
 
-async function decodeFrame(index) {
+async function decodeBitmap(blob) {
+  if (decodeW > 0 && decodeH > 0) {
+    return createImageBitmap(blob, {
+      resizeWidth: decodeW,
+      resizeHeight: decodeH,
+      resizeQuality: sharp ? "high" : "medium",
+    });
+  }
+  return createImageBitmap(blob);
+}
+
+async function decodeFrame(index, token) {
   inflight.add(index);
   try {
-    const response = await fetch(frameUrl(index));
+    const response = await fetch(frameUrl(index), { cache: "force-cache" });
     if (!response.ok) throw new Error("frame fetch failed");
     const blob = await response.blob();
-    const bitmap = decodeW > 0 && decodeH > 0
-      ? await createImageBitmap(blob, { resizeWidth: decodeW, resizeHeight: decodeH, resizeQuality: "medium" })
-      : await createImageBitmap(blob);
-    if (disposed) {
+    const bitmap = await decodeBitmap(blob);
+    if (disposed || token !== clipToken) {
       bitmap.close();
     } else {
       const previous = cache.get(index);
@@ -103,7 +175,7 @@ function pumpQueue() {
     const index = queue.shift();
     if (index == null) break;
     if (index < 0 || index >= frameCount || cache.has(index) || inflight.has(index)) continue;
-    decodeFrame(index);
+    decodeFrame(index, clipToken);
   }
 }
 
@@ -127,6 +199,72 @@ function loadWindow(center) {
   evictDistant(center);
 }
 
+function resetCache() {
+  cache.forEach((bitmap) => bitmap.close());
+  cache.clear();
+  queue.length = 0;
+  drawn = -1;
+}
+
+function clearPrefetch() {
+  prefetch.token += 1;
+  prefetch.frames.forEach((bitmap) => bitmap.close());
+  prefetch.frames.clear();
+  prefetch.inflight.clear();
+  prefetch.dirBase = "";
+  prefetch.count = 0;
+}
+
+async function decodePrefetch(index, token, dir) {
+  prefetch.inflight.add(index);
+  try {
+    const response = await fetch(dir + "/frame_" + String(index + 1).padStart(4, "0") + ".webp?v=20261225-1440", { cache: "force-cache" });
+    if (!response.ok) throw new Error("prefetch failed");
+    const blob = await response.blob();
+    const bitmap = await createImageBitmap(blob);
+    if (disposed || token !== prefetch.token) bitmap.close();
+    else prefetch.frames.set(index, bitmap);
+  } catch (error) {}
+  prefetch.inflight.delete(index);
+  pumpPrefetch(token, dir);
+}
+
+function pumpPrefetch(token, dir) {
+  if (disposed || token !== prefetch.token) return;
+  while (prefetch.inflight.size < 1 && prefetch.frames.size + prefetch.inflight.size < prefetch.count) {
+    let next = -1;
+    for (let i = 0; i < prefetch.count; i += 1) {
+      if (!prefetch.frames.has(i) && !prefetch.inflight.has(i)) {
+        next = i;
+        break;
+      }
+    }
+    if (next < 0) break;
+    decodePrefetch(next, token, dir);
+  }
+}
+
+function startPrefetch(dir, count) {
+  if (!dir || count <= 0) return;
+  if (prefetch.dirBase === dir && prefetch.count === count) return;
+  clearPrefetch();
+  prefetch.dirBase = dir;
+  prefetch.count = count;
+  pumpPrefetch(prefetch.token, dir);
+}
+
+function takePrefetch(dir) {
+  if (prefetch.dirBase !== dir) return;
+  prefetch.frames.forEach((bitmap, index) => {
+    const previous = cache.get(index);
+    if (previous && previous !== bitmap) previous.close();
+    cache.set(index, bitmap);
+  });
+  prefetch.frames.clear();
+  prefetch.dirBase = "";
+  prefetch.count = 0;
+}
+
 self.onmessage = (event) => {
   const msg = event.data || {};
   if (msg.type === "init") {
@@ -134,7 +272,7 @@ self.onmessage = (event) => {
     ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
     if (ctx) {
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "medium";
+      ctx.imageSmoothingQuality = msg.sharp ? "high" : "medium";
     }
     canvas.width = msg.width;
     canvas.height = msg.height;
@@ -146,8 +284,32 @@ self.onmessage = (event) => {
     lookAhead = msg.lookAhead;
     lookBehind = msg.lookBehind;
     frameCount = msg.frameCount;
+    sharp = !!msg.sharp;
     loadWindow(0);
     paint();
+    return;
+  }
+  if (msg.type === "clip") {
+    clipToken += 1;
+    dirBase = msg.dirBase;
+    frameCount = msg.frameCount;
+    decodeW = msg.decodeW;
+    decodeH = msg.decodeH;
+    sharp = !!msg.sharp;
+    if (msg.concurrency) concurrency = msg.concurrency;
+    if (msg.maxCached) maxCached = msg.maxCached;
+    if (msg.lookAhead) lookAhead = msg.lookAhead;
+    if (msg.lookBehind) lookBehind = msg.lookBehind;
+    if (ctx) ctx.imageSmoothingQuality = sharp ? "high" : "medium";
+    resetCache();
+    takePrefetch(dirBase);
+    current = msg.index || 0;
+    loadWindow(current);
+    paint();
+    return;
+  }
+  if (msg.type === "prefetch") {
+    startPrefetch(msg.dirBase, msg.count || 8);
     return;
   }
   if (msg.type === "resize") {
@@ -156,9 +318,7 @@ self.onmessage = (event) => {
     canvas.height = msg.height;
     decodeW = msg.decodeW;
     decodeH = msg.decodeH;
-    cache.forEach((bitmap) => bitmap.close());
-    cache.clear();
-    drawn = -1;
+    resetCache();
     loadWindow(current);
     return;
   }
@@ -172,33 +332,53 @@ self.onmessage = (event) => {
     disposed = true;
     cache.forEach((bitmap) => bitmap.close());
     cache.clear();
+    clearPrefetch();
     queue.length = 0;
     self.close();
   }
 };
 `;
 
-function frameUrl(index: number) {
-  const path = `${HERO_FRAME_DIR}/frame_${String(index + 1).padStart(4, "0")}.webp`;
-  return new URL(path, window.location.origin).href;
+function clipForGlobalFrame(globalIndex: number) {
+  let remaining = Math.max(0, globalIndex);
+  for (const clip of HERO_CLIPS) {
+    if (remaining < clip.frameCount) {
+      return { clip, localIndex: remaining };
+    }
+    remaining -= clip.frameCount;
+  }
+  const last = HERO_CLIPS[HERO_CLIPS.length - 1];
+  return { clip: last, localIndex: last.frameCount - 1 };
 }
 
-function coverSize(srcW: number, srcH: number, dstW: number, dstH: number) {
-  const scale = Math.max(dstW / srcW, dstH / srcH);
-  return {
-    width: Math.max(1, Math.round(srcW * scale)),
-    height: Math.max(1, Math.round(srcH * scale)),
-  };
+function clipDir(clip: HeroClip, isMobile: boolean) {
+  return isMobile ? clip.dirSm : clip.dir;
 }
 
-function decodeTarget(canvasW: number, canvasH: number, isMobile: boolean) {
-  const cover = coverSize(1280, 725, canvasW, canvasH);
-  const maxW = isMobile ? 960 : 1280;
-  const scale = Math.min(1, maxW / cover.width);
-  return {
-    width: Math.max(1, Math.round(cover.width * scale)),
-    height: Math.max(1, Math.round(cover.height * scale)),
-  };
+function nextClip(clip: HeroClip) {
+  return HERO_CLIPS.find((item) => item.id === clip.id + 1) ?? null;
+}
+
+function bufferFor(clip: HeroClip, isMobile: boolean): BufferSettings {
+  if (clip.sharp) {
+    return isMobile
+      ? { lookAhead: 12, lookBehind: 3, maxCached: 18, concurrency: 3 }
+      : { lookAhead: 18, lookBehind: 4, maxCached: 24, concurrency: 3 };
+  }
+  return isMobile
+    ? { lookAhead: 8, lookBehind: 3, maxCached: 14, concurrency: 3 }
+    : { lookAhead: 12, lookBehind: 4, maxCached: 20, concurrency: 3 };
+}
+
+function frameUrl(dir: string, index: number) {
+  return `${dir}/frame_${String(index + 1).padStart(4, "0")}.webp?v=${FRAME_VERSION}`;
+}
+
+function setHeroClip(clipId: HeroClipId) {
+  const root = document.documentElement;
+  if (root.dataset.heroClip === String(clipId)) return;
+  root.dataset.heroClip = String(clipId);
+  window.dispatchEvent(new CustomEvent("hero-clip-change", { detail: { clipId } }));
 }
 
 function createFallbackRenderer(
@@ -209,42 +389,44 @@ function createFallbackRenderer(
   const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
   if (!ctx) return null;
 
-  const lookAhead = isMobile ? 6 : 8;
-  const lookBehind = isMobile ? 2 : 3;
-  const maxCached = isMobile ? 12 : 16;
-  const concurrency = isMobile ? 1 : 2;
   const bitmaps = new Map<number, ImageBitmap>();
   const inflight = new Set<number>();
   const queue: number[] = [];
+  let clip = HERO_CLIPS[0];
+  let buffer = bufferFor(clip, isMobile);
   let currentIndex = 0;
   let drawnIndex = -1;
   let canvasW = canvas.width;
   let canvasH = canvas.height;
-  let decode = decodeTarget(canvasW, canvasH, isMobile);
   let busy = 0;
   let disposed = false;
+  let clipToken = 0;
 
   const drawCover = (bitmap: ImageBitmap) => {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = clip.sharp ? "high" : "medium";
     const scale = Math.max(canvasW / bitmap.width, canvasH / bitmap.height);
     const dw = bitmap.width * scale;
     const dh = bitmap.height * scale;
     ctx.drawImage(bitmap, (canvasW - dw) / 2, (canvasH - dh) / 2, dw, dh);
   };
 
-  const paint = () => {
-    let ready = bitmaps.has(currentIndex) ? currentIndex : -1;
-    if (ready < 0) {
-      for (let offset = 1; offset <= 16; offset += 1) {
-        if (bitmaps.has(currentIndex - offset)) {
-          ready = currentIndex - offset;
-          break;
-        }
-        if (bitmaps.has(currentIndex + offset)) {
-          ready = currentIndex + offset;
-          break;
-        }
-      }
+  const nearestReady = () => {
+    if (bitmaps.has(currentIndex)) return currentIndex;
+    if (bitmaps.has(currentIndex - 1)) return currentIndex - 1;
+    if (bitmaps.has(currentIndex + 1)) return currentIndex + 1;
+    if (drawnIndex >= 0 && bitmaps.has(drawnIndex) && Math.abs(drawnIndex - currentIndex) <= 8) {
+      return drawnIndex;
     }
+    for (let offset = 2; offset <= 10; offset += 1) {
+      if (bitmaps.has(currentIndex - offset)) return currentIndex - offset;
+      if (bitmaps.has(currentIndex + offset)) return currentIndex + offset;
+    }
+    return -1;
+  };
+
+  const paint = () => {
+    const ready = nearestReady();
     if (ready < 0 || ready === drawnIndex) return;
     const bitmap = bitmaps.get(ready);
     if (!bitmap) return;
@@ -255,25 +437,20 @@ function createFallbackRenderer(
 
   const pump = () => {
     if (disposed) return;
-    while (busy < concurrency && queue.length) {
+    while (busy < buffer.concurrency && queue.length) {
       const index = queue.shift();
       if (index == null) break;
-      if (index < 0 || index >= HERO_FRAME_COUNT || bitmaps.has(index) || inflight.has(index)) {
+      if (index < 0 || index >= clip.frameCount || bitmaps.has(index) || inflight.has(index)) {
         continue;
       }
+      const token = clipToken;
       inflight.add(index);
       busy += 1;
-      void fetch(frameUrl(index))
+      void fetch(frameUrl(clipDir(clip, isMobile), index), { cache: "force-cache" })
         .then((response) => response.blob())
-        .then((blob) =>
-          createImageBitmap(blob, {
-            resizeWidth: decode.width,
-            resizeHeight: decode.height,
-            resizeQuality: "medium",
-          })
-        )
+        .then((blob) => createImageBitmap(blob))
         .then((bitmap) => {
-          if (disposed) {
+          if (disposed || token !== clipToken) {
             bitmap.close();
             return;
           }
@@ -291,7 +468,7 @@ function createFallbackRenderer(
 
   const loadWindow = (center: number) => {
     const enqueue = (index: number, priority = false) => {
-      if (index < 0 || index >= HERO_FRAME_COUNT || bitmaps.has(index) || inflight.has(index)) {
+      if (index < 0 || index >= clip.frameCount || bitmaps.has(index) || inflight.has(index)) {
         return;
       }
       if (queue.includes(index)) return;
@@ -299,20 +476,27 @@ function createFallbackRenderer(
       else queue.push(index);
     };
     enqueue(center, true);
-    for (let offset = 1; offset <= lookAhead; offset += 1) enqueue(center + offset, offset <= 3);
-    for (let offset = 1; offset <= lookBehind; offset += 1) enqueue(center - offset);
+    for (let offset = 1; offset <= buffer.lookAhead; offset += 1) enqueue(center + offset, offset <= 3);
+    for (let offset = 1; offset <= buffer.lookBehind; offset += 1) enqueue(center - offset);
     pump();
-    if (bitmaps.size > maxCached) {
+    if (bitmaps.size > buffer.maxCached) {
       const ranked = [...bitmaps.keys()].sort(
         (a, b) => Math.abs(b - center) - Math.abs(a - center)
       );
       for (const index of ranked) {
-        if (bitmaps.size <= maxCached) break;
+        if (bitmaps.size <= buffer.maxCached) break;
         if (index === center || index === drawnIndex || index === 0) continue;
         bitmaps.get(index)?.close();
         bitmaps.delete(index);
       }
     }
+  };
+
+  const resetBitmaps = () => {
+    bitmaps.forEach((bitmap) => bitmap.close());
+    bitmaps.clear();
+    queue.length = 0;
+    drawnIndex = -1;
   };
 
   return {
@@ -321,11 +505,19 @@ function createFallbackRenderer(
       canvas.height = height;
       canvasW = width;
       canvasH = height;
-      decode = decodeTarget(width, height, isMobile);
-      bitmaps.forEach((bitmap) => bitmap.close());
-      bitmaps.clear();
-      drawnIndex = -1;
+      resetBitmaps();
       loadWindow(currentIndex);
+    },
+    setClip(next: HeroClip, localIndex: number) {
+      if (clip.id !== next.id) {
+        clipToken += 1;
+        clip = next;
+        buffer = bufferFor(clip, isMobile);
+        resetBitmaps();
+      }
+      currentIndex = localIndex;
+      loadWindow(localIndex);
+      paint();
     },
     setFrame(index: number) {
       currentIndex = index;
@@ -341,34 +533,48 @@ function createFallbackRenderer(
   };
 }
 
-export function initHeroSequence({ reduced, isMobile, scrollAnim }: HeroSequenceOptions): () => void {
+export function initHeroSequence({
+  reduced,
+  isMobile,
+  scrollAnim,
+}: HeroSequenceOptions): () => void {
   const stage = document.querySelector<HTMLElement>(".hero-stage");
   const hero = document.querySelector<HTMLElement>(".hero");
   let canvas = document.querySelector<HTMLCanvasElement>("#heroSequence");
   const poster = document.querySelector<HTMLImageElement>(".hero-poster-frame");
+  const video = document.querySelector<HTMLVideoElement>("#heroVideo");
   if (!stage || !hero || !canvas) return () => {};
+
+  if (video) {
+    video.pause();
+    video.removeAttribute("src");
+    video.style.display = "none";
+  }
 
   if (canvas.dataset.seqBound === "1") {
     const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
     fresh.id = "heroSequence";
-    fresh.className = "hero-sequence";
+    fresh.className = "hero-sequence hero-sequence-fallback";
     canvas.replaceWith(fresh);
     canvas = fresh;
   }
 
-  const lookAhead = isMobile ? 6 : 8;
-  const lookBehind = isMobile ? 2 : 3;
-  const maxCached = isMobile ? 12 : 16;
-  const concurrency = isMobile ? 1 : 2;
-  const cleanups: Array<() => void> = [];
+  canvas.style.display = "block";
 
-  let currentIndex = 0;
+  const cleanups: Array<() => void> = [];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const warmed = new Set<string>();
+
+  let currentGlobal = 0;
+  let currentClip = HERO_CLIPS[0];
+  let currentLocal = 0;
   let posterHidden = false;
   let canvasW = 0;
   let canvasH = 0;
   let worker: Worker | null = null;
   let workerUrl = "";
   let fallback: ReturnType<typeof createFallbackRenderer> = null;
+  let prefetchedClipId = 0;
 
   const hidePoster = () => {
     if (posterHidden || !poster) return;
@@ -377,26 +583,125 @@ export function initHeroSequence({ reduced, isMobile, scrollAnim }: HeroSequence
     canvas.classList.add("is-ready");
   };
 
+  let preloadClipId = 0;
+  let lastScrubAt = 0;
+  const preloadClipFrames = (clip: HeroClip) => {
+    if (preloadClipId >= clip.id) return;
+    preloadClipId = clip.id;
+    const dir = clipDir(clip, isMobile);
+    let nextIndex = 0;
+    let active = 0;
+    let waitTimer = 0;
+    const limit = 2;
+    const pump = () => {
+      if (performance.now() - lastScrubAt < 140) {
+        if (!waitTimer) {
+          waitTimer = window.setTimeout(() => {
+            waitTimer = 0;
+            pump();
+          }, 180);
+        }
+        return;
+      }
+      while (active < limit && nextIndex < clip.frameCount) {
+        const index = nextIndex;
+        nextIndex += 1;
+        const url = frameUrl(dir, index);
+        if (warmed.has(url)) continue;
+        warmed.add(url);
+        active += 1;
+        void fetch(url, { cache: "force-cache" })
+          .catch(() => {})
+          .finally(() => {
+            active = Math.max(0, active - 1);
+            pump();
+          });
+      }
+      if (nextIndex >= clip.frameCount && active === 0) {
+        const upcoming = nextClip(clip);
+        if (upcoming) preloadClipFrames(upcoming);
+      }
+    };
+    pump();
+  };
+
+  const prefetchUpcoming = (clip: HeroClip, localIndex: number) => {
+    const upcoming = nextClip(clip);
+    if (!upcoming) return;
+    const remaining = clip.frameCount - 1 - localIndex;
+    if (remaining > 24) return;
+    if (prefetchedClipId === upcoming.id) return;
+    prefetchedClipId = upcoming.id;
+    const run = () => {
+      worker?.postMessage({
+        type: "prefetch",
+        dirBase: new URL(clipDir(upcoming, isMobile), window.location.origin).href,
+        count: 4,
+      });
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 400 });
+    } else {
+      window.setTimeout(run, 60);
+    }
+  };
+
   const measureCanvas = () => {
     const rect = canvas.getBoundingClientRect();
-    const width = Math.max(1, Math.round(rect.width || window.innerWidth));
-    const height = Math.max(1, Math.round(rect.height || window.innerHeight));
+    const cssW = Math.max(1, rect.width || window.innerWidth);
+    const cssH = Math.max(1, rect.height || window.innerHeight);
+    const width = Math.max(1, Math.round(cssW * dpr));
+    const height = Math.max(1, Math.round(cssH * dpr));
     const changed = width !== canvasW || height !== canvasH;
     canvasW = width;
     canvasH = height;
     return changed;
   };
 
-  const applyFrame = (index: number) => {
-    const next = Math.max(0, Math.min(HERO_FRAME_COUNT - 1, index));
-    if (next === currentIndex && posterHidden) return;
-    currentIndex = next;
-    if (worker) worker.postMessage({ type: "frame", index: next });
-    else fallback?.setFrame(next);
+  const postClip = (clip: HeroClip, localIndex: number) => {
+    const buffer = bufferFor(clip, isMobile);
+    if (worker) {
+      worker.postMessage({
+        type: "clip",
+        dirBase: new URL(clipDir(clip, isMobile), window.location.origin).href,
+        frameCount: clip.frameCount,
+        decodeW: 0,
+        decodeH: 0,
+        sharp: clip.sharp,
+        index: localIndex,
+        concurrency: buffer.concurrency,
+        maxCached: buffer.maxCached,
+        lookAhead: buffer.lookAhead,
+        lookBehind: buffer.lookBehind,
+      });
+    } else {
+      fallback?.setClip(clip, localIndex);
+    }
+    prefetchUpcoming(clip, localIndex);
+  };
+
+  const applyGlobalFrame = (globalIndex: number) => {
+    const next = Math.max(0, Math.min(TOTAL_FRAMES - 1, globalIndex));
+    const mapped = clipForGlobalFrame(next);
+    const clipChanged = mapped.clip.id !== currentClip.id;
+    if (next === currentGlobal && posterHidden && !clipChanged) return;
+    currentGlobal = next;
+    currentLocal = mapped.localIndex;
+    lastScrubAt = performance.now();
+    if (clipChanged) {
+      currentClip = mapped.clip;
+      setHeroClip(currentClip.id);
+      postClip(currentClip, currentLocal);
+      return;
+    }
+    if (worker) worker.postMessage({ type: "frame", index: currentLocal });
+    else fallback?.setFrame(currentLocal);
+    prefetchUpcoming(currentClip, currentLocal);
   };
 
   measureCanvas();
-  const decode = decodeTarget(canvasW, canvasH, isMobile);
+  setHeroClip(1);
+  const startBuffer = bufferFor(currentClip, isMobile);
 
   try {
     if (typeof canvas.transferControlToOffscreen === "function") {
@@ -415,14 +720,15 @@ export function initHeroSequence({ reduced, isMobile, scrollAnim }: HeroSequence
           canvas: offscreen,
           width: canvasW,
           height: canvasH,
-          decodeW: decode.width,
-          decodeH: decode.height,
-          dirBase: new URL(HERO_FRAME_DIR, window.location.origin).href,
-          concurrency,
-          maxCached,
-          lookAhead,
-          lookBehind,
-          frameCount: HERO_FRAME_COUNT,
+          decodeW: 0,
+          decodeH: 0,
+          dirBase: new URL(clipDir(currentClip, isMobile), window.location.origin).href,
+          concurrency: startBuffer.concurrency,
+          maxCached: startBuffer.maxCached,
+          lookAhead: startBuffer.lookAhead,
+          lookBehind: startBuffer.lookBehind,
+          frameCount: currentClip.frameCount,
+          sharp: currentClip.sharp,
         },
         [offscreen]
       );
@@ -438,7 +744,18 @@ export function initHeroSequence({ reduced, isMobile, scrollAnim }: HeroSequence
     canvas.width = canvasW;
     canvas.height = canvasH;
     fallback = createFallbackRenderer(canvas, isMobile, hidePoster);
-    fallback?.setFrame(0);
+    fallback?.setClip(currentClip, 0);
+  }
+
+  prefetchUpcoming(currentClip, 0);
+  const startClipPreload = () => {
+    const upcoming = nextClip(currentClip);
+    if (upcoming) preloadClipFrames(upcoming);
+  };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(startClipPreload, { timeout: 700 });
+  } else {
+    window.setTimeout(startClipPreload, 180);
   }
 
   let resizeTimer = 0;
@@ -446,19 +763,18 @@ export function initHeroSequence({ reduced, isMobile, scrollAnim }: HeroSequence
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       if (!measureCanvas()) return;
-      const nextDecode = decodeTarget(canvasW, canvasH, isMobile);
       if (worker) {
         worker.postMessage({
           type: "resize",
           width: canvasW,
           height: canvasH,
-          decodeW: nextDecode.width,
-          decodeH: nextDecode.height,
+          decodeW: 0,
+          decodeH: 0,
         });
       } else {
         fallback?.resize(canvasW, canvasH);
       }
-      applyFrame(currentIndex);
+      applyGlobalFrame(currentGlobal);
       if (scrollAnim) ScrollTrigger.refresh();
     }, 140);
   };
@@ -468,35 +784,40 @@ export function initHeroSequence({ reduced, isMobile, scrollAnim }: HeroSequence
     window.removeEventListener("resize", onResize);
   });
 
+  const scrollDistance = () => {
+    const perFrame = isMobile ? 10 : 12;
+    return Math.round(TOTAL_FRAMES * perFrame);
+  };
+
   if (reduced || !scrollAnim) {
-    applyFrame(0);
+    applyGlobalFrame(0);
   } else {
     const playhead = { frame: 0 };
     const trigger = ScrollTrigger.create({
       id: "hero-sequence",
       trigger: stage,
       start: "top top",
-      end: () => `+=${Math.round(window.innerHeight * (isMobile ? 4.2 : 5.6))}`,
+      end: () => `+=${scrollDistance()}`,
       pin: hero,
       pinSpacing: true,
       pinType: "fixed",
-      scrub: isMobile ? 0.12 : 0.18,
+      scrub: true,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       onToggle: (self) => {
         document.body.classList.toggle("hero-pinned", self.isActive);
       },
       onUpdate: (self) => {
-        playhead.frame = self.progress * (HERO_FRAME_COUNT - 1);
+        playhead.frame = self.progress * (TOTAL_FRAMES - 1);
       },
       onRefresh: (self) => {
-        playhead.frame = self.progress * (HERO_FRAME_COUNT - 1);
-        applyFrame(Math.round(playhead.frame));
+        playhead.frame = self.progress * (TOTAL_FRAMES - 1);
+        applyGlobalFrame(Math.round(playhead.frame));
       },
     });
 
     const tick = () => {
-      applyFrame(Math.round(playhead.frame));
+      applyGlobalFrame(Math.round(playhead.frame));
     };
     gsap.ticker.add(tick);
 
@@ -505,7 +826,7 @@ export function initHeroSequence({ reduced, isMobile, scrollAnim }: HeroSequence
       trigger.kill();
       document.body.classList.remove("hero-pinned");
     });
-    applyFrame(0);
+    applyGlobalFrame(0);
   }
 
   return () => {
@@ -514,5 +835,6 @@ export function initHeroSequence({ reduced, isMobile, scrollAnim }: HeroSequence
     worker?.terminate();
     if (workerUrl) URL.revokeObjectURL(workerUrl);
     fallback?.dispose();
+    delete document.documentElement.dataset.heroClip;
   };
 }

@@ -49,7 +49,9 @@ next-env.d.ts
 # local Qwen HTML reference
 /Qwen_html_*.html
 
-# local videos and agent instructions (keep off GitHub)
+# local videos, frames, and agent instructions (keep off GitHub)
 *.mp4
+/public/videos/frame_*/
+/tmp-frames/
 /AGENTS.md
 

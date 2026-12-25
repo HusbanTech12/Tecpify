@@ -7,7 +7,7 @@ import { QwenMarkup } from "./QwenMarkup";
 export function SiteRuntime() {
   useEffect(() => {
     document.documentElement.classList.add("js");
-    document.body.classList.add("is-loading");
+    document.body.classList.add("is-loading", "hero-film-only");
 
     const dispose = initQwenSite({
       email: "connect@tecpify.com",
@@ -36,6 +36,7 @@ export function SiteRuntime() {
 
     return () => {
       document.removeEventListener("error", onLogoError, true);
+      document.body.classList.remove("hero-film-only");
       dispose();
     };
   }, []);
