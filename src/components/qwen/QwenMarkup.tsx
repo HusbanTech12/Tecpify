@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { blogPosts } from "@/lib/blog";
 
 /**
@@ -90,60 +91,30 @@ export function QwenMarkup() {
       
       <section className="hero-stage chapter-stage chapter" id="home" data-chapter="home" data-stage="track">
         <div className="hero chapter-panel">
-          <div className="hero-film" aria-hidden="true">
-            <img
+          <div className="hero-film">
+            <Image
               className="hero-poster-frame"
-              src="/videos/frame_video01_play/frame_0001.webp"
-              alt=""
-              width={1280}
-              height={725}
-              decoding="async"
+              src="/brand/tecpify-headquarters-sunset.png"
+              alt="Tecpify headquarters at sunset"
+              fill
+              preload
               fetchPriority="high"
-              onError={(event) => {
-                event.currentTarget.style.display = "none";
-              }}
+              sizes="100vw"
             />
-            <video
-              className="hero-sequence"
-              id="heroVideo"
-              muted
-              playsInline
-              preload="none"
-              disablePictureInPicture
-              aria-hidden="true"
-              hidden
-            />
-            <canvas className="hero-sequence hero-sequence-fallback" id="heroSequence"></canvas>
-            <div className="hero-video-light"></div>
-            <div className="hero-glow"></div>
+            <div className="hero-video-light" aria-hidden="true"></div>
+            <div className="hero-glow" aria-hidden="true"></div>
           </div>
           <div className="hero-shade" aria-hidden="true"></div>
           <div className="hero-tint" aria-hidden="true"></div>
 
           <div className="container hero-content">
-            <div className="hero-copy is-active" data-hero-copy="1">
+            <div className="hero-copy is-active">
               <p className="kicker hero-kicker">Digital Innovation Agency</p>
               <h1 className="hero-title">
                 <span className="line"><span className="w">WE</span><span className="w">BUILD</span></span>
                 <span className="line"><span className="w gold-text">DIGITAL</span><span className="w gold-text">EXPERIENCES</span></span>
                 <span className="line"><span className="w">THAT</span><span className="w">DRIVE</span><span className="w gold-text">GROWTH.</span></span>
               </h1>
-            </div>
-            <div className="hero-copy" data-hero-copy="2" hidden>
-              <p className="kicker hero-kicker">Inside Tecpify</p>
-              <h2 className="hero-title">
-                <span className="line"><span className="w">STEP</span><span className="w">INSIDE</span></span>
-                <span className="line"><span className="w gold-text">WHERE</span><span className="w gold-text">IDEAS</span></span>
-                <span className="line"><span className="w">TAKE</span><span className="w gold-text">FORM.</span></span>
-              </h2>
-            </div>
-            <div className="hero-copy" data-hero-copy="3" hidden>
-              <p className="kicker hero-kicker">The Team At Work</p>
-              <h2 className="hero-title">
-                <span className="line"><span className="w">REAL</span><span className="w">PEOPLE.</span></span>
-                <span className="line"><span className="w gold-text">REAL</span><span className="w gold-text">PRODUCTS.</span></span>
-                <span className="line"><span className="w">BUILT</span><span className="w">TO</span><span className="w gold-text">GROW.</span></span>
-              </h2>
             </div>
           </div>
 
@@ -161,22 +132,22 @@ export function QwenMarkup() {
               <p className="kicker" data-reveal>01 — Who We Are</p>
               <h2 className="h2" data-split>WE TURN IDEAS INTO <span className="gold-text">DIGITAL IMPACT.</span></h2>
             </div>
-            <div className="about-grid">
+            <div className="about-grid about-grid-premium">
               <div className="about-copy">
                 <p className="lead" data-reveal>Tecpify is a digital solutions agency helping businesses build a stronger online presence, improve their digital performance, and grow through innovative technology and creative strategies.</p>
                 <div className="pillars" role="tablist" aria-label="How Tecpify works">
                   <div className="pillars-line" aria-hidden="true"><i></i></div>
-                  <button type="button" className="pillar is-active is-lit" role="tab" aria-selected="true" data-about-img="/assets/about/team-group.jpg" data-about-alt="Tecpify team working in a conference room — three men and two women in branded polos">
+                  <button type="button" className="pillar is-active is-lit" role="tab" aria-selected="true" data-about-img="/assets/about/team-group.jpg" data-about-alt="Tecpify team collaborating around laptops in a conference room">
                     <span className="p-dot" aria-hidden="true"></span>
                     <span className="pillar-num">01 — Innovate</span>
                     <p>We create modern digital experiences that help brands stand out.</p>
                   </button>
-                  <button type="button" className="pillar" role="tab" aria-selected="false" data-about-img="/assets/about/automate.jpg" data-about-alt="Tecpify specialists building intelligent automation solutions">
+                  <button type="button" className="pillar" role="tab" aria-selected="false" data-about-img="/assets/about/automate-room.jpg" data-about-alt="Dark automation room with gold-accented workflow dashboards">
                     <span className="p-dot" aria-hidden="true"></span>
                     <span className="pillar-num">02 — Automate</span>
                     <p>We simplify business operations through intelligent digital solutions.</p>
                   </button>
-                  <button type="button" className="pillar" role="tab" aria-selected="false" data-about-img="/assets/about/grow.jpg" data-about-alt="Tecpify team planning growth strategies for clients">
+                  <button type="button" className="pillar" role="tab" aria-selected="false" data-about-img="/assets/about/grow-skyline.jpg" data-about-alt="Night city skyline viewed from a gold-lit executive office">
                     <span className="p-dot" aria-hidden="true"></span>
                     <span className="pillar-num">03 — Grow</span>
                     <p>We help businesses strengthen their online presence and reach new opportunities.</p>
@@ -184,25 +155,31 @@ export function QwenMarkup() {
                 </div>
                 <a className="about-more" href="#contact" data-reveal>Let&apos;s build together <span aria-hidden="true">→</span></a>
               </div>
-              <figure className="about-visual is-live" data-reveal>
-                <img
-                  className="about-img is-shown"
-                  src="/assets/about/team-group.jpg"
-                  alt="Tecpify team working in a conference room — three men and two women in branded polos"
-                  loading="lazy"
-                  decoding="async"
-                  data-about-primary
-                />
-                <img
-                  className="about-img"
-                  src="/assets/about/innovate.jpg"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                  data-about-secondary
-                />
-              </figure>
+              <div className="about-stage" data-reveal>
+                <figure className="about-visual is-live">
+                  <img
+                    className="about-img is-shown"
+                    src="/assets/about/team-group.jpg"
+                    alt="Tecpify team collaborating around laptops in a conference room"
+                    loading="lazy"
+                    decoding="async"
+                    data-about-primary
+                  />
+                  <img
+                    className="about-img"
+                    src="/assets/about/automate-room.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    data-about-secondary
+                  />
+                  <span className="about-visual-caption">Innovate · Automate · Grow</span>
+                </figure>
+                <figure className="about-inset" aria-hidden="true">
+                  <img src="/assets/about/craft-desk.jpg" alt="" loading="lazy" decoding="async" />
+                </figure>
+              </div>
             </div>
           </div>
         </div>

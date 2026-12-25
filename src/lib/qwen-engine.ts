@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { applyTheme, getStoredTheme, resolveTheme, toggleTheme } from "@/lib/theme";
-import { initHeroSequence } from "@/lib/hero-sequence";
 import { blogPosts } from "@/lib/blog";
 
 export type QwenConfig = {
@@ -69,8 +68,6 @@ const trackTimeout = (fn, ms) => {
   timeouts.push(id);
   return id;
 };
-
-cleanups.push(initHeroSequence({ reduced, isMobile, scrollAnim }));
 
 /**
  * Hide → show when visible. Uses IntersectionObserver (not ScrollTrigger) so
@@ -235,6 +232,18 @@ function killLoader(){
   // Safety nets: in-view first, then everything so nothing stays blank
   trackTimeout(() => forceVisibleContent(false), 1600);
   trackTimeout(() => forceVisibleContent(true), 4000);
+  const hash = location.hash;
+  if (hash && hash !== '#' && hash !== '#home') {
+    const target = $(hash);
+    if (target) {
+      const go = () => {
+        if (hasST) ScrollTrigger.refresh();
+        scrollToEl(target);
+      };
+      trackTimeout(go, 180);
+      trackTimeout(go, 700);
+    }
+  }
 }
 $('#loaderSkip').addEventListener('click',()=>{ if(filmTl)filmTl.progress(1); killLoader(); });
 const introSeen = (() => {
@@ -270,25 +279,6 @@ if (animate) {
   gsap.set('.hero-copy.is-active .hero-title .w',{ yPercent: isMobile ? 80 : 120, rotationX: isMobile ? 0 : -50 });
   gsap.set('.hero-copy.is-active .hero-kicker',{ autoAlpha:0, y: isMobile ? 16 : 26 });
 }
-function showHeroCopy(clipId){
-  const copies = $$('.hero-copy');
-  copies.forEach((copy) => {
-    const active = copy.getAttribute('data-hero-copy') === String(clipId);
-    copy.classList.toggle('is-active', active);
-    copy.hidden = !active;
-  });
-  const active = $('.hero-copy.is-active');
-  if (!active) return;
-  const words = $$('.hero-title .w', active);
-  const kicker = $('.hero-kicker', active);
-  if (!animate) {
-    gsap.set([kicker, ...words], { autoAlpha: 1, y: 0, yPercent: 0, rotationX: 0 });
-    return;
-  }
-  gsap.fromTo(kicker, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.out' });
-  gsap.fromTo(words, { yPercent: 90, rotationX: isMobile ? 0 : -40 }, { yPercent: 0, rotationX: 0, duration: .7, stagger: .05, ease: 'power4.out' });
-  words.forEach((w) => { if (w.classList.contains('gold-text')) w.classList.add('sheen'); });
-}
 function heroIntro(){
   if (!animate || heroPlayed) return;
   heroPlayed=true;
@@ -306,14 +296,6 @@ function heroIntro(){
     });
   }, isMobile ? 1600 : 2800);
 }
-const onHeroClipChange = (event) => {
-  const clipId = event?.detail?.clipId || 1;
-  if (!heroPlayed && clipId === 1) return;
-  showHeroCopy(clipId);
-};
-window.addEventListener('hero-clip-change', onHeroClipChange);
-cleanups.push(() => window.removeEventListener('hero-clip-change', onHeroClipChange));
-
 /* ================= PROGRESS / SCROLL STAGE FOUNDATION / NAV ================= */
 const progressBar = $('#progressBar');
 const navLinks = $$('.nav-link');
@@ -324,7 +306,11 @@ function setActiveChapter(id) {
   if (!id || id === activeChapter) return;
   activeChapter = id;
   document.body.dataset.chapter = id;
-  navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+  navLinks.forEach((a) => {
+    const href = a.getAttribute('href') || '';
+    const on = href === '#' + id;
+    a.classList.toggle('active', on);
+  });
 }
 
 function setStageProgress(id, progress) {
@@ -478,7 +464,7 @@ const aboutVisual = $('.about-visual');
 const aboutImgPrimary = aboutVisual?.querySelector('[data-about-primary]');
 const aboutImgSecondary = aboutVisual?.querySelector('[data-about-secondary]');
 const ABOUT_TEAM_IMG = '/assets/about/team-group.jpg';
-const ABOUT_TEAM_ALT = 'Tecpify team working in a conference room — three men and two women in branded polos';
+const ABOUT_TEAM_ALT = 'Tecpify team collaborating around laptops in a conference room';
 let aboutActiveIndex = -1;
 let aboutPinnedIndex = null;
 let aboutImgFlip = false;

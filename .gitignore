@@ -51,9 +51,7 @@ next-env.d.ts
 
 # local source videos, unused frame dumps, and agent instructions
 *.mp4
-/public/videos/frame_video01/
-/public/videos/frame_video02/
-/public/videos/frame_video03/
+/public/videos/frame_*/
 /tmp-frames/
 /AGENTS.md
 

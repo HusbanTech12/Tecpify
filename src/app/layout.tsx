@@ -58,40 +58,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-        <link
-          rel="preload"
-          href="/videos/frame_video01_play/frame_0001.webp"
-          as="image"
-          type="image/webp"
-        />
-        <link
-          rel="preload"
-          href="/videos/frame_video02_play/frame_0001.webp?v=20261225-1440"
-          as="image"
-          type="image/webp"
-          media="(min-width: 769px)"
-        />
-        <link
-          rel="preload"
-          href="/videos/frame_video02_play_sm/frame_0001.webp?v=20261225-1440"
-          as="image"
-          type="image/webp"
-          media="(max-width: 768px)"
-        />
-        <link
-          rel="preload"
-          href="/videos/frame_video03_play/frame_0001.webp?v=20261225-1440"
-          as="image"
-          type="image/webp"
-          media="(min-width: 769px)"
-        />
-        <link
-          rel="preload"
-          href="/videos/frame_video03_play_sm/frame_0001.webp?v=20261225-1440"
-          as="image"
-          type="image/webp"
-          media="(max-width: 768px)"
-        />
       </head>
       <body>{children}</body>
     </html>
