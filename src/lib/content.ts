@@ -3,7 +3,7 @@ export const siteConfig = {
   name: "Tecpify",
   tagline: "Innovate. Automate. Grow.",
   description:
-    "Tecpify is a premium digital solutions agency. Web development, SEO, video production, social media marketing, and business automation that drive growth.",
+    "Tecpify is a premium digital solutions agency. Web development, SEO, video production, and social media marketing that drive growth.",
   email: "connect@tecpify.com",
   phone: "0310-0118238",
   phoneHref: "tel:+923100118238",

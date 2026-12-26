@@ -19,10 +19,8 @@ export function SiteRuntime() {
     const onLogoError = (event: Event) => {
       const img = event.target as HTMLImageElement | null;
       if (!img || !(img instanceof HTMLImageElement)) return;
-      if (img.classList.contains("loader-logo")) {
+      if (img.classList.contains("loader-logo") || img.classList.contains("splash-layer")) {
         img.style.display = "none";
-        const word = document.getElementById("loaderWord");
-        if (word) word.style.display = "block";
         return;
       }
       if (img.classList.contains("brand-img")) {

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { blogPosts } from "@/lib/blog";
+import { SplashScreen } from "./SplashScreen";
 
 /**
  * Qwen design markup — structural port of the reference HTML.
@@ -20,20 +21,7 @@ export function QwenMarkup() {
       </div>
       
       
-      <div className="loader" id="loader" aria-hidden="true">
-        <div className="loader-stage">
-          <svg className="loader-symbol" viewBox="0 0 170 170" aria-hidden="true">
-            <path className="ls-draw" pathLength="1" d="M20 62 L52 30 H150" />
-            <path className="ls-draw" pathLength="1" d="M150 30 V78 L112 116 H84 V150" />
-            <path className="ls-draw" pathLength="1" d="M52 84 H100 L124 60" />
-          </svg>
-          <img className="loader-logo" id="loaderLogo" src="/brand/tecpify-logo.png" alt="" />
-          <span className="loader-word" id="loaderWord" style={{ display: "none" }}><span className="lw"><span className="lwi">TEC</span></span><span className="lw"><span className="lwi"><b>PIFY</b></span></span></span>
-          <span className="loader-sweep" id="loaderSweep"></span>
-        </div>
-        <div className="loader-tag" id="loaderTag" aria-hidden="true"></div>
-        <button className="loader-skip" id="loaderSkip" type="button">SKIP INTRO</button>
-      </div>
+      <SplashScreen />
       
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
         <defs>
@@ -46,24 +34,20 @@ export function QwenMarkup() {
       
       <header className="nav" id="nav">
         <div className="container nav-inner">
-          <a className="brand" href="#home" aria-label="Tecpify — Home">
+          <a className="brand" href="/" aria-label="Tecpify — Home">
             <img className="brand-img" src="/brand/tecpify-logo.png" alt="Tecpify logo" />
             <span className="brand-fallback" aria-hidden="true">TEC<b>PIFY</b></span>
           </a>
           <nav className="nav-links" aria-label="Primary">
-            <a className="nav-link" href="#home">Home</a>
-            <a className="nav-link" href="#about">About</a>
-            <a className="nav-link" href="#services">Services</a>
-            <a className="nav-link" href="#work">Our Work</a>
-            <a className="nav-link" href="#blog">Blog</a>
-            <a className="nav-link" href="#contact">Contact</a>
+            <a className="nav-link active" href="/">Home</a>
+            <a className="nav-link" href="/about">About</a>
+            <a className="nav-link" href="/services">Services</a>
+            <a className="nav-link" href="/portfolio">Our Work</a>
+            <a className="nav-link" href="/blog">Blog</a>
+            <a className="nav-link" href="/contact">Contact</a>
           </nav>
           <div className="nav-actions">
-            <button className="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle theme">
-              <svg className="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
-              <svg className="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z" /></svg>
-            </button>
-            <a className="btn btn-primary nav-cta magnetic" href="#contact">Let's Talk</a>
+            <a className="btn btn-primary nav-cta magnetic" href="/contact">Let's Talk</a>
             <button className="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span><span></span></button>
           </div>
         </div>
@@ -71,18 +55,14 @@ export function QwenMarkup() {
       
       <div className="mobile-menu" id="mobileMenu" aria-hidden="true">
         <nav aria-label="Mobile">
-          <a className="m-link" href="#home"><i>01</i>Home</a>
-          <a className="m-link" href="#about"><i>02</i>About</a>
-          <a className="m-link" href="#services"><i>03</i>Services</a>
-          <a className="m-link" href="#work"><i>04</i>Our Work</a>
-          <a className="m-link" href="#blog"><i>05</i>Blog</a>
-          <a className="m-link" href="#contact"><i>06</i>Contact</a>
+          <a className="m-link" href="/"><i>01</i>Home</a>
+          <a className="m-link" href="/about"><i>02</i>About</a>
+          <a className="m-link" href="/services"><i>03</i>Services</a>
+          <a className="m-link" href="/portfolio"><i>04</i>Our Work</a>
+          <a className="m-link" href="/blog"><i>05</i>Blog</a>
+          <a className="m-link" href="/contact"><i>06</i>Contact</a>
         </nav>
-        <a className="btn btn-primary" href="#contact">Let's Talk</a>
-        <button className="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle theme">
-          <svg className="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
-          <svg className="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z" /></svg>
-        </button>
+        <a className="btn btn-primary" href="/contact">Let's Talk</a>
         <p className="m-tag">INNOVATE. AUTOMATE. GROW.</p>
       </div>
       
@@ -115,6 +95,11 @@ export function QwenMarkup() {
                 <span className="line"><span className="w gold-text">DIGITAL</span><span className="w gold-text">EXPERIENCES</span></span>
                 <span className="line"><span className="w">THAT</span><span className="w">DRIVE</span><span className="w gold-text">GROWTH.</span></span>
               </h1>
+              <p className="hero-sub">From powerful websites to search visibility and creative marketing, Tecpify helps ambitious businesses transform ideas into digital success.</p>
+              <div className="hero-ctas">
+                <a className="btn btn-primary magnetic" href="/services">Explore Our Services <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                <a className="btn btn-ghost magnetic" href="/contact">Start Your Project</a>
+              </div>
             </div>
           </div>
 
@@ -128,56 +113,23 @@ export function QwenMarkup() {
       <section className="section chapter-stage chapter" id="about" data-chapter="about" data-stage="track">
         <div className="chapter-panel">
           <div className="container">
-            <div className="section-head center">
-              <p className="kicker" data-reveal>01 — Who We Are</p>
-              <h2 className="h2" data-split>WE TURN IDEAS INTO <span className="gold-text">DIGITAL IMPACT.</span></h2>
-            </div>
-            <div className="about-grid about-grid-premium">
+            <div className="about-grid about-grid-simple">
               <div className="about-copy">
+                <p className="kicker" data-reveal>01 — Who We Are</p>
+                <h2 className="h2" data-split>WE TURN IDEAS INTO <span className="gold-text">DIGITAL IMPACT.</span></h2>
                 <p className="lead" data-reveal>Tecpify is a digital solutions agency helping businesses build a stronger online presence, improve their digital performance, and grow through innovative technology and creative strategies.</p>
-                <div className="pillars" role="tablist" aria-label="How Tecpify works">
-                  <div className="pillars-line" aria-hidden="true"><i></i></div>
-                  <button type="button" className="pillar is-active is-lit" role="tab" aria-selected="true" data-about-img="/assets/about/team-group.jpg" data-about-alt="Tecpify team collaborating around laptops in a conference room">
-                    <span className="p-dot" aria-hidden="true"></span>
-                    <span className="pillar-num">01 — Innovate</span>
-                    <p>We create modern digital experiences that help brands stand out.</p>
-                  </button>
-                  <button type="button" className="pillar" role="tab" aria-selected="false" data-about-img="/assets/about/automate-room.jpg" data-about-alt="Dark automation room with gold-accented workflow dashboards">
-                    <span className="p-dot" aria-hidden="true"></span>
-                    <span className="pillar-num">02 — Automate</span>
-                    <p>We simplify business operations through intelligent digital solutions.</p>
-                  </button>
-                  <button type="button" className="pillar" role="tab" aria-selected="false" data-about-img="/assets/about/grow-skyline.jpg" data-about-alt="Night city skyline viewed from a gold-lit executive office">
-                    <span className="p-dot" aria-hidden="true"></span>
-                    <span className="pillar-num">03 — Grow</span>
-                    <p>We help businesses strengthen their online presence and reach new opportunities.</p>
-                  </button>
-                </div>
-                <a className="about-more" href="#contact" data-reveal>Let&apos;s build together <span aria-hidden="true">→</span></a>
+                <p className="lead" data-reveal>From websites and brand experiences to search and digital marketing, we help teams move with clearer strategy, thoughtful design, and technology built around real business goals.</p>
+                <a className="about-more" href="/about" data-reveal>Learn More <span aria-hidden="true">→</span></a>
               </div>
-              <div className="about-stage" data-reveal>
-                <figure className="about-visual is-live">
-                  <img
-                    className="about-img is-shown"
-                    src="/assets/about/team-group.jpg"
-                    alt="Tecpify team collaborating around laptops in a conference room"
-                    loading="lazy"
-                    decoding="async"
-                    data-about-primary
-                  />
-                  <img
+              <div className="about-stage">
+                <figure className="about-visual">
+                  <Image
                     className="about-img"
-                    src="/assets/about/automate-room.jpg"
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    decoding="async"
-                    data-about-secondary
+                    src="/assets/pages/about-hero-meeting.jpg"
+                    alt="Tecpify team in a conference room meeting around project plans"
+                    fill
+                    sizes="(max-width: 899px) 92vw, 52vw"
                   />
-                  <span className="about-visual-caption">Innovate · Automate · Grow</span>
-                </figure>
-                <figure className="about-inset" aria-hidden="true">
-                  <img src="/assets/about/craft-desk.jpg" alt="" loading="lazy" decoding="async" />
                 </figure>
               </div>
             </div>
@@ -194,7 +146,7 @@ export function QwenMarkup() {
             <p className="section-sub" data-reveal>Powerful digital solutions designed to build, optimize, and scale your business.</p>
           </div>
 
-          <p className="svc-scene-index" id="svcSceneIndex" aria-live="polite">01 / 06</p>
+          <p className="svc-scene-index" id="svcSceneIndex" aria-live="polite">01 / 04</p>
       
           <div className="svc-stackwrap" id="serviceStack">
       
@@ -208,7 +160,7 @@ export function QwenMarkup() {
                   <h3>Web Development</h3>
                   <p className="svc-desc">We design and develop modern, responsive, high-performance websites that turn visitors into customers.</p>
                   <ul className="svc-feats"><li>Business Websites</li><li>Landing Pages</li><li>E-commerce Websites</li><li>Custom Web Applications</li><li>Website Redesign</li><li>Responsive Development</li></ul>
-                  <a className="svc-cta" href="#contact" data-service="web-development">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                  <a className="svc-cta" href="/services#web-development">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
                 </div>
                 <div className="svc-visual">
                   <svg className="svc-svg" viewBox="0 0 440 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -235,7 +187,7 @@ export function QwenMarkup() {
                       <path d="M312 226h36M312 238h24" stroke="currentColor" strokeWidth={1.2} opacity=".5" />
                     </g>
                   </svg>
-                  <img className="svc-img" src="/assets/services/web-development.jpg" alt="Premium black and gold 3D render of floating glass browser interfaces for web development" loading="lazy" decoding="async" style={{ objectPosition: "50% 46%" }} />
+                  <img className="svc-img" src="/assets/pages/services-webdev.jpg" alt="Tecpify developers collaborating on website layouts in a luxury studio" loading="eager" decoding="async" style={{ objectPosition: "50% 40%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
@@ -253,7 +205,7 @@ export function QwenMarkup() {
                   <h3>SEO Optimization</h3>
                   <p className="svc-desc">Improve your search visibility, attract relevant traffic, and build a stronger presence across search engines.</p>
                   <ul className="svc-feats"><li>Technical SEO</li><li>On-Page SEO</li><li>Off-Page SEO</li><li>Keyword Research</li><li>Content Optimization</li><li>SEO Audits</li></ul>
-                  <a className="svc-cta" href="#contact" data-service="seo">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                  <a className="svc-cta" href="/services#seo">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
                 </div>
                 <div className="svc-visual">
                   <svg className="svc-svg" viewBox="0 0 440 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -268,7 +220,7 @@ export function QwenMarkup() {
                       <rect x="256" y="228" width="18" height="14" fill="#2A2A2A" stroke="none" /><rect x="284" y="212" width="18" height="30" fill="#4A3B1E" stroke="none" /><rect x="312" y="196" width="18" height="46" fill="url(#mockGold)" stroke="none" /><rect x="340" y="206" width="18" height="36" fill="#6B5426" stroke="none" /><rect x="368" y="184" width="18" height="58" fill="#E8C477" stroke="none" />
                     </g>
                   </svg>
-                  <img className="svc-img" src="/assets/services/seo-optimization.jpg" alt="Premium black and gold 3D render of a golden magnifying glass over a rising growth chart for SEO optimization" loading="lazy" decoding="async" style={{ objectPosition: "50% 52%" }} />
+                  <img className="svc-img" src="/assets/pages/services-seo.jpg" alt="Tecpify team reviewing search performance together in a meeting" loading="eager" decoding="async" style={{ objectPosition: "50% 40%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
@@ -286,7 +238,7 @@ export function QwenMarkup() {
                   <h3>Video Editing &amp; Production</h3>
                   <p className="svc-desc">Transform ordinary footage into engaging, professional video content that captures attention.</p>
                   <ul className="svc-feats"><li>Promotional Videos</li><li>Social Media Reels</li><li>Product Commercials</li><li>Brand Videos</li><li>Motion Graphics</li><li>Short-Form Video Editing</li></ul>
-                  <a className="svc-cta" href="#contact" data-service="video">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                  <a className="svc-cta" href="/services#video">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
                 </div>
                 <div className="svc-visual">
                   <svg className="svc-svg" viewBox="0 0 440 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -300,7 +252,7 @@ export function QwenMarkup() {
                       <g className="a-play"><path d="M74 196v76" stroke="url(#mockGold)" strokeWidth={2} /><path d="M67 196h14l-7 10z" fill="url(#mockGold)" stroke="none" /></g>
                     </g>
                   </svg>
-                  <img className="svc-img" src="/assets/services/video-production.jpg" alt="Premium black and gold cinematic render of a golden film strip, play symbol and editing timeline for video production" loading="lazy" decoding="async" style={{ objectPosition: "50% 58%" }} />
+                  <img className="svc-img" src="/assets/pages/services-video.jpg" alt="Tecpify video team filming and editing a brand production" loading="eager" decoding="async" style={{ objectPosition: "50% 40%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
@@ -318,7 +270,7 @@ export function QwenMarkup() {
                   <h3>Social Media Marketing</h3>
                   <p className="svc-desc">Build brand awareness, connect with your audience, and develop a consistent digital presence.</p>
                   <ul className="svc-feats"><li>Social Media Management</li><li>Content Strategy</li><li>Creative Post Design</li><li>Social Media Campaigns</li><li>Content Calendars</li><li>Brand Growth Strategy</li></ul>
-                  <a className="svc-cta" href="#contact" data-service="social">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                  <a className="svc-cta" href="/services#social">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
                 </div>
                 <div className="svc-visual">
                   <svg className="svc-svg" viewBox="0 0 440 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -334,83 +286,13 @@ export function QwenMarkup() {
                       <rect x="150" y="266" width="126" height="6" rx="3" fill="currentColor" opacity=".25" stroke="none" />
                     </g>
                   </svg>
-                  <img className="svc-img" src="/assets/services/social-media-marketing.jpg" alt="Premium black and gold 3D render of connected golden network nodes and floating social content cards for social media marketing" loading="lazy" decoding="async" style={{ objectPosition: "50% 44%" }} />
+                  <img className="svc-img" src="/assets/pages/services-social.jpg" alt="Tecpify social team reviewing campaign content together" loading="eager" decoding="async" style={{ objectPosition: "50% 40%" }} />
                   <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
                 </div>
                 <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
               </div>
             </article>
-            <div className="svc-gap" aria-hidden="true"></div>
-      
-            <article className="svc-card" style={{ ["--i" as string]: 4 }}>
-              <div className="svc-shell">
-                <div className="svc-info">
-                  <div className="svc-head">
-                    <span className="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="15" y="3" width="6" height="6" rx="1" /><rect x="15" y="15" width="6" height="6" rx="1" /><path d="M9 6h6M18 9v6M6 9v6a3 3 0 0 0 3 3h6" /></svg></span>
-                    <span className="svc-meta"><span className="svc-num">05</span><span className="svc-tag">Service</span></span>
-                  </div>
-                  <h3>Business Automation</h3>
-                  <p className="svc-desc">Automate repetitive workflows and streamline business operations with intelligent digital systems.</p>
-                  <ul className="svc-feats"><li>Workflow Automation</li><li>AI-Powered Solutions</li><li>Lead Management Automation</li><li>CRM Integrations</li><li>Business Process Automation</li><li>Automated Reporting</li></ul>
-                  <a className="svc-cta" href="#contact" data-service="automation">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
-                </div>
-                <div className="svc-visual">
-                  <svg className="svc-svg" viewBox="0 0 440 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                    <g fill="none" stroke="currentColor" strokeWidth={1.2}>
-                      <path className="svc-draw" d="M74 74 H186 V150 H292 V226 H372" opacity=".45" />
-                      <path className="a-flow" d="M74 74 H186 V150 H292 V226 H372" stroke="url(#mockGold)" strokeWidth={1.8} />
-                      <path className="a-flow" d="M74 240 H132 V150 H186" opacity=".5" style={{ animationDelay: "1.4s" }} />
-                      <rect className="a-pulse" x="52" y="52" width="44" height="44" rx="9" fill="#101010" />
-                      <rect className="a-pulse" x="164" y="128" width="44" height="44" rx="9" fill="#101010" style={{ animationDelay: ".8s" }} />
-                      <rect className="a-pulse" x="270" y="204" width="44" height="44" rx="9" fill="#101010" style={{ animationDelay: "1.6s" }} />
-                      <circle cx="372" cy="226" r="15" fill="#101010" /><circle cx="372" cy="226" r="6" fill="url(#mockGold)" stroke="none" />
-                      <circle cx="74" cy="240" r="12" fill="#101010" />
-                      <path d="M64 68h20M64 80h13M176 144h20M176 156h13M282 220h20M282 232h13" opacity=".55" />
-                    </g>
-                  </svg>
-                  <img className="svc-img" src="/assets/services/business-automation.jpg" alt="Premium black and gold 3D render of interlocking golden gears, light paths and a robotic arm for business automation" loading="lazy" decoding="async" style={{ objectPosition: "50% 50%" }} />
-                  <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
-                </div>
-                <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
-              </div>
-            </article>
-            <div className="svc-gap" aria-hidden="true"></div>
-      
-            <article className="svc-card" style={{ ["--i" as string]: 5 }}>
-              <div className="svc-shell">
-                <div className="svc-info">
-                  <div className="svc-head">
-                    <span className="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z" /><path d="m3 13.5 9 5 9-5" /><path d="M19.5 2.5v3M18 4h3" /></svg></span>
-                    <span className="svc-meta"><span className="svc-num">06</span><span className="svc-tag">Service</span></span>
-                  </div>
-                  <h3>Digital Solutions</h3>
-                  <p className="svc-desc">Get customized digital solutions designed around your business goals and operational needs.</p>
-                  <ul className="svc-feats"><li>Digital Strategy</li><li>Website Maintenance</li><li>Third-Party Integrations</li><li>API Integrations</li><li>Digital Consultation</li><li>Custom Solutions</li></ul>
-                  <a className="svc-cta" href="#contact" data-service="digital-solutions">Explore Service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
-                </div>
-                <div className="svc-visual">
-                  <svg className="svc-svg" viewBox="0 0 440 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                    <g className="a-spin" fill="none" stroke="currentColor" strokeWidth={1.2}>
-                      <path className="svc-draw" d="M220 44 L316 98 V206 L220 260 L124 206 V98 Z" />
-                      <path d="M220 44 V260 M124 98 L316 206 M316 98 L124 206" opacity=".45" />
-                    </g>
-                    <g className="a-spinrev" fill="none" stroke="currentColor" strokeWidth={1.2}>
-                      <rect x="172" y="104" width="96" height="96" transform="rotate(45 220 152)" fill="rgba(214,166,76,.05)" />
-                      <circle cx="220" cy="152" r="38" />
-                    </g>
-                    <circle className="a-pulse" cx="220" cy="152" r="10" fill="url(#mockGold)" />
-                    <circle className="a-pulse" cx="220" cy="44" r="5" fill="#E8C477" style={{ animationDelay: ".6s" }} />
-                    <circle className="a-pulse" cx="316" cy="206" r="5" fill="#E8C477" style={{ animationDelay: "1.2s" }} />
-                    <circle className="a-pulse" cx="124" cy="206" r="5" fill="#E8C477" style={{ animationDelay: "1.8s" }} />
-                  </svg>
-                  <img className="svc-img" src="/assets/services/digital-solutions.jpg" alt="Premium black and gold 3D render of layered chamfered gold plates and a glowing lattice core for digital solutions" loading="lazy" decoding="async" style={{ objectPosition: "50% 46%" }} />
-                  <span className="svc-veil" aria-hidden="true"></span><span className="svc-glint" aria-hidden="true"></span><span className="svc-frame" aria-hidden="true"></span>
-                </div>
-                <span className="svc-dim" aria-hidden="true"></span><span className="svc-edge" aria-hidden="true"></span>
-              </div>
-            </article>
-
-            {/* Short runway after Digital parks — gaps (not card margins) keep prior cards from peeling upward. */}
+            {/* Short runway after the last card parks — gaps (not card margins) keep prior cards from peeling upward. */}
             <div className="svc-stack-end" aria-hidden="true"></div>
       
           </div>
@@ -442,7 +324,7 @@ export function QwenMarkup() {
               <div className="section-head center">
                 <p className="kicker" data-reveal>04 — Our Work</p>
                 <h2 className="h2" data-split>WORK THAT <span className="gold-text">SPEAKS FOR ITSELF.</span></h2>
-                <p className="work-note" data-reveal>Selected live websites built for real businesses — explore the full experience on each project.</p>
+                <p className="work-note" data-reveal>Selected live websites built for real businesses — <a href="/portfolio">view the full portfolio</a>.</p>
               </div>
             </div>
             <div className="work-rail-viewport">
@@ -505,14 +387,14 @@ export function QwenMarkup() {
           <div className="section-head center">
             <p className="kicker" data-reveal>05 — Blog</p>
             <h2 className="h2" data-split>IDEAS THAT <span className="gold-text">MOVE BUSINESS FORWARD.</span></h2>
-            <p className="section-sub" data-reveal>Sample articles on websites, search, and automation. Replace these with published Tecpify posts.</p>
+            <p className="section-sub" data-reveal>Sample articles on websites, search, and video. <a href="/blog">Read the journal</a>.</p>
           </div>
           <div className="blog-grid" data-reveal-group>
-            {blogPosts.map((post) => (
+            {blogPosts.slice(0, 3).map((post) => (
               <article className="blog-card" data-blog={post.slug} key={post.slug}>
-                <button className="blog-media" type="button" data-blog={post.slug} data-cursor="view" aria-label={`Read sample article: ${post.title}`}>
+                <a className="blog-media" href={`/blog/${post.slug}`} data-cursor="view" aria-label={`Read sample article: ${post.title}`}>
                   <img src={post.image} alt={post.imageAlt} loading="lazy" decoding="async" />
-                </button>
+                </a>
                 <div className="blog-info">
                   <div className="blog-meta">
                     <span className="work-cat">{post.category}</span>
@@ -520,9 +402,9 @@ export function QwenMarkup() {
                   </div>
                   <h3>{post.title}</h3>
                   <p>{post.excerpt}</p>
-                  <button className="work-link blog-link" type="button" data-blog={post.slug}>
+                  <a className="work-link blog-link" href={`/blog/${post.slug}`}>
                     Read Article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                  </button>
+                  </a>
                 </div>
               </article>
             ))}
@@ -553,11 +435,11 @@ export function QwenMarkup() {
             <h2 className="h2" data-split>FREQUENTLY ASKED <span className="gold-text">QUESTIONS.</span></h2>
           </div>
           <div className="faq-list" data-reveal-group>
-            <div className="faq-item"><button className="faq-q" aria-expanded="false">What services does Tecpify offer?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>We offer six core services: Web Development, SEO Optimization, Video Editing &amp; Production, Social Media Marketing, Business Automation, and custom Digital Solutions. Each can be purchased individually or combined into a complete growth package.</p></div></div></div>
+            <div className="faq-item"><button className="faq-q" aria-expanded="false">What services does Tecpify offer?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>We offer four core services: Web Development, SEO Optimization, Video Editing &amp; Production, and Social Media Marketing. Each can be purchased individually or combined into a complete growth package.</p></div></div></div>
             <div className="faq-item"><button className="faq-q" aria-expanded="false">How much does a website cost?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Website cost depends on project scope, number of pages, integrations, and functionality. Contact us with your goals and we&apos;ll provide a tailored quote.</p></div></div></div>
-            <div className="faq-item"><button className="faq-q" aria-expanded="false">How long does a typical project take?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Most website projects take 1–3 weeks depending on scope and content readiness. Larger custom applications and automation systems are scheduled after a discovery call. Ongoing services like SEO and social media run on monthly cycles.</p></div></div></div>
-            <div className="faq-item"><button className="faq-q" aria-expanded="false">Do you provide ongoing website maintenance?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Yes. Website maintenance is part of our Digital Solutions service — including updates, performance monitoring, backups, and content changes — so your site stays fast, secure, and current after launch.</p></div></div></div>
-            <div className="faq-item"><button className="faq-q" aria-expanded="false">Can I purchase individual services?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Absolutely. Every service and package is available individually. You can start with a single video, an SEO audit, or one automation workflow, then scale up as your needs grow.</p></div></div></div>
+            <div className="faq-item"><button className="faq-q" aria-expanded="false">How long does a typical project take?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Most website projects take 1–3 weeks depending on scope and content readiness. Larger custom applications are scheduled after a discovery call. Ongoing services like SEO and social media run on monthly cycles.</p></div></div></div>
+            <div className="faq-item"><button className="faq-q" aria-expanded="false">Do you provide ongoing website maintenance?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Yes. We can keep your website updated after launch, including content changes, performance monitoring, and backups, so the site stays fast, secure, and current.</p></div></div></div>
+            <div className="faq-item"><button className="faq-q" aria-expanded="false">Can I purchase individual services?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Absolutely. Every service and package is available individually. You can start with a single video, an SEO audit, or a social media campaign, then scale up as your needs grow.</p></div></div></div>
             <div className="faq-item"><button className="faq-q" aria-expanded="false">Do you work with international clients?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Yes — we work remotely with clients worldwide. Our process is built for async communication across time zones, with clear milestones, regular updates, and scheduled calls when needed.</p></div></div></div>
             <div className="faq-item"><button className="faq-q" aria-expanded="false">How can I start a project with Tecpify?<span className="fx" aria-hidden="true"></span></button><div className="faq-a"><div className="faq-a-inner"><p>Simply fill out the project inquiry form below or click any “Let's Talk” button. Tell us about your goals, and we'll get back to you within 24–48 hours with next steps and a tailored recommendation.</p></div></div></div>
           </div>
@@ -571,8 +453,8 @@ export function QwenMarkup() {
           <h2 className="h2 cta-title" data-split>READY TO BUILD <span className="gold-text">SOMETHING GREAT?</span></h2>
           <p className="cta-copy">Let&apos;s transform your ideas into powerful digital experiences. Your next stage of growth starts here.</p>
           <div className="cta-buttons">
-            <a className="btn btn-primary magnetic" href="#contact">Start Your Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
-            <a className="btn btn-ghost magnetic" href="#contact">Contact Our Team</a>
+            <a className="btn btn-primary magnetic" href="/contact">Start Your Project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            <a className="btn btn-ghost magnetic" href="/contact">Contact Our Team</a>
           </div>
         </div>
       </section>
@@ -610,7 +492,6 @@ export function QwenMarkup() {
                     <option value="" disabled>Choose a service</option>
                     <option value="web-development">Web Development</option><option value="seo">SEO Optimization</option>
                     <option value="video">Video Editing &amp; Production</option><option value="social">Social Media Marketing</option>
-                    <option value="automation">Business Automation</option><option value="digital-solutions">Digital Solutions</option>
                     <option value="other">Other / Not sure yet</option>
                   </select><small className="f-err">Please select a service.</small></div>
               </div>
@@ -641,8 +522,8 @@ export function QwenMarkup() {
                 <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3" /><path d="m10.5 9.5 4.5 2.5-4.5 2.5z" /></svg></a>
               </div>
             </div>
-            <div className="footer-col"><h4>Quick Links</h4><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#work">Our Work</a></li><li><a href="#blog">Blog</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
-            <div className="footer-col"><h4>Our Services</h4><ul><li><a href="#services">Web Development</a></li><li><a href="#services">SEO Optimization</a></li><li><a href="#services">Video Production</a></li><li><a href="#services">Social Media Marketing</a></li><li><a href="#services">Business Automation</a></li><li><a href="#services">Digital Solutions</a></li></ul></div>
+            <div className="footer-col"><h4>Quick Links</h4><ul><li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/portfolio">Our Work</a></li><li><a href="/blog">Blog</a></li><li><a href="#faq">FAQ</a></li><li><a href="/contact">Contact</a></li></ul></div>
+            <div className="footer-col"><h4>Our Services</h4><ul><li><a href="/services#web-development">Web Development</a></li><li><a href="/services#seo">SEO Optimization</a></li><li><a href="/services#video">Video Production</a></li><li><a href="/services#social">Social Media Marketing</a></li></ul></div>
             <div className="footer-col"><h4>Contact</h4><ul className="f-contact"><li><a href="mailto:connect@tecpify.com">connect@tecpify.com</a></li><li><a href="https://wa.me/923100118238" target="_blank" rel="noopener">0310-0118238</a></li><li>Karachi, Pakistan</li><li>Response within 24–48h</li></ul></div>
           </div>
           <div className="footer-bottom">

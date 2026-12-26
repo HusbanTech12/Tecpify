@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { ChatWidget } from "@/components/site/ChatWidget";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -18,10 +19,7 @@ const inter = Inter({
 });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F4EE" },
-    { media: "(prefers-color-scheme: dark)", color: "#050505" },
-  ],
+  themeColor: "#050505",
 };
 
 export const metadata: Metadata = {
@@ -31,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s | Tecpify",
   },
   description:
-    "Tecpify is a premium digital solutions agency. Web development, SEO, video production, social media marketing, and business automation that drive growth.",
+    "Tecpify is a premium digital solutions agency. Web development, SEO, video production, and social media marketing that drive growth.",
   openGraph: {
     title: "Tecpify — Digital Innovation Agency",
     description:
@@ -58,8 +56,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              '(function(){try{if(sessionStorage.getItem("tecpify-intro-seen")==="1"){document.documentElement.classList.add("splash-seen");}}catch(e){}})();',
+          }}
+        />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <ChatWidget />
+      </body>
     </html>
   );
 }

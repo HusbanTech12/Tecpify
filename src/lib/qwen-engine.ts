@@ -4,7 +4,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { applyTheme, getStoredTheme, resolveTheme, toggleTheme } from "@/lib/theme";
+import { applyDarkTheme } from "@/lib/theme";
 import { blogPosts } from "@/lib/blog";
 
 export type QwenConfig = {
@@ -25,7 +25,7 @@ document.body.classList.add("is-loading");
 document.body.classList.remove("menu-open", "has-cursor");
 const existingLoader = document.getElementById("loader");
 if (existingLoader) {
-  existingLoader.classList.remove("done");
+  existingLoader.classList.remove("done", "is-exiting", "is-ready");
   existingLoader.style.cssText = "";
   existingLoader.style.opacity = "";
   existingLoader.style.visibility = "";
@@ -199,19 +199,19 @@ $$('[data-split]').forEach(el=>{
 });
 
 /* ================= LOADER ================= */
-const loader = $('#loader'), tagEl = $('#loaderTag');
-'INNOVATE. AUTOMATE. GROW.'.split('').forEach(ch=>{ const s=document.createElement('span'); s.textContent=ch===' '?'\u00A0':ch; tagEl.appendChild(s); });
-let loaderDone=false, heroPlayed=false, filmTl=null;
+const loader = $('#loader');
+let loaderDone=false, heroPlayed=false;
 function forceVisibleContent(all = false){
   if (!hasGSAP) return;
   const vh = window.innerHeight * 1.05;
-  const stuck = $$('[data-reveal], .pillar, .svc-shell, .svc-visual, .work-info, #services .section-sub, #about .kicker, #about .lead, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta, [data-split] .twi, .cta-kicker, .cta-title, .cta-copy, .cta-buttons, #contactForm .field, #contactForm .form-submit, .hero-kicker, .hero-title .w');
+  const stuck = $$('[data-reveal], .svc-shell, .svc-visual, .about-visual, .work-info, #services .section-sub, #about .kicker, #about .lead, #about .about-more, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta, [data-split] .twi, .cta-kicker, .cta-title, .cta-copy, .cta-buttons, #contactForm .field, #contactForm .form-submit, .hero-kicker, .hero-title .w, .hero-sub, .hero-ctas');
   stuck.forEach((el)=>{
     if (!all && el.getBoundingClientRect().top > vh) return;
     const op = parseFloat(getComputedStyle(el).opacity);
     const vis = getComputedStyle(el).visibility;
     if (op < 0.05 || vis === 'hidden') {
-      gsap.set(el, { autoAlpha: 1, y: 0, x: 0, scale: 1, rotate: 0, yPercent: 0, rotationX: 0, clearProps: 'transform' });
+      gsap.set(el, { autoAlpha: 1, y: 0, x: 0, scale: 1, rotate: 0, yPercent: 0, rotationX: 0, clipPath: 'none', clearProps: 'transform' });
+      if (el.classList.contains('about-visual')) el.classList.add('is-live');
     }
   });
   $$('.svc-card').forEach((c)=>{
@@ -219,10 +219,12 @@ function forceVisibleContent(all = false){
   });
 }
 function killLoader(){
-  if (loaderDone) return;
+  if (loaderDone || !loader) return;
   loaderDone=true;
   loader.classList.add('done');
   document.body.classList.remove('is-loading');
+  document.documentElement.classList.add('splash-seen');
+  try { sessionStorage.setItem('tecpify-intro-seen', '1'); } catch {}
   if (lenis) lenis.start();
   heroIntro();
   if (hasST) {
@@ -245,39 +247,46 @@ function killLoader(){
     }
   }
 }
-$('#loaderSkip').addEventListener('click',()=>{ if(filmTl)filmTl.progress(1); killLoader(); });
+const finishSplash = () => {
+  if (!loader || loaderDone) return;
+  loader.classList.add('is-exiting');
+  trackTimeout(killLoader, reduced ? 80 : 640);
+};
+const onSplashKey = (event) => {
+  if (event.key === 'Escape') finishSplash();
+};
+addEventListener('keydown', onSplashKey);
+cleanups.push(() => {
+  removeEventListener('keydown', onSplashKey);
+});
 const introSeen = (() => {
   try { return sessionStorage.getItem('tecpify-intro-seen') === '1'; } catch { return false; }
 })();
-trackTimeout(killLoader, introSeen ? 400 : 2200);
+let splashStarted = false;
+const startSplash = () => {
+  if (!loader || loaderDone || splashStarted) return;
+  splashStarted = true;
+  loader.classList.add('is-ready');
+  trackTimeout(finishSplash, reduced ? 420 : 3280);
+};
+const splashLogo = $('#loaderLogo');
+if (!introSeen) {
+  if (splashLogo && splashLogo.complete && splashLogo.naturalWidth) startSplash();
+  else splashLogo?.addEventListener('load', startSplash, { once: true });
+  trackTimeout(startSplash, 900);
+}
+trackTimeout(killLoader, introSeen ? 400 : 5600);
 if (introSeen) {
   killLoader();
-} else if (animate) {
-  gsap.set('.loader-logo',{ clipPath:'inset(0 0 100% 0)', autoAlpha:0 });
-  gsap.set('.loader-word .lwi',{ yPercent:110 });
-  gsap.set('.loader-tag span',{ autoAlpha:0, y:10 });
-  gsap.set('.ls-draw',{ strokeDasharray:1, strokeDashoffset:1 });
-  gsap.set('.loader-skip',{ autoAlpha:0 });
-  filmTl = gsap.timeline({ defaults:{ ease:'power3.out' } });
-  filmTl.to('.loader-skip',{ autoAlpha:1, duration:.25 },.08)
-    .to('.ls-draw',{ strokeDashoffset:0, duration:.45, stagger:.08, ease:'power2.inOut' },.08)
-    .fromTo('#loaderSweep',{ x:-260 },{ x:260, duration:.4, ease:'power2.inOut' },.42)
-    .to('.loader-symbol',{ autoAlpha:.22, scale:.92, duration:.28 },.62)
-    .to('.loader-logo',{ autoAlpha:1, clipPath:'inset(0 0 0% 0)', duration:.38, ease:'power3.inOut' },.64)
-    .to('.loader-word .lwi',{ yPercent:0, duration:.32, stagger:.06 },.66)
-    .to('.loader-tag span',{ autoAlpha:1, y:0, duration:.22, stagger:.012 },.82)
-    .to('.loader-stage,.loader-tag,.loader-skip',{ autoAlpha:0, y:-16, duration:.22, ease:'power2.in' },1.05)
-    .add(()=>{ loader.style.transition='none'; gsap.to(loader,{ yPercent:-100, duration:.38, ease:'power4.inOut', onComplete:killLoader }); },1.12);
-} else {
-  addEventListener('load',()=>trackTimeout(killLoader,80));
-  trackTimeout(killLoader,400);
+} else if (reduced) {
+  startSplash();
 }
-try { sessionStorage.setItem('tecpify-intro-seen', '1'); } catch {}
 
 /* ================= HERO INTRO + SCROLL ================= */
 if (animate) {
   gsap.set('.hero-copy.is-active .hero-title .w',{ yPercent: isMobile ? 80 : 120, rotationX: isMobile ? 0 : -50 });
   gsap.set('.hero-copy.is-active .hero-kicker',{ autoAlpha:0, y: isMobile ? 16 : 26 });
+  gsap.set(['.hero-copy.is-active .hero-sub','.hero-copy.is-active .hero-ctas'],{ autoAlpha:0, y: isMobile ? 16 : 22 });
 }
 function heroIntro(){
   if (!animate || heroPlayed) return;
@@ -288,10 +297,12 @@ function heroIntro(){
   });
   tl.to('.hero-copy.is-active .hero-kicker',{ autoAlpha:1, y:0, duration: isMobile ? .45 : .7 })
     .to('.hero-copy.is-active .hero-title .w',{ yPercent:0, rotationX:0, duration: isMobile ? .7 : 1.1, stagger: isMobile ? .05 : .08, ease:'power4.out' },'-=.35')
-    .add(()=>$$('.hero-copy.is-active .hero-title .gold-text').forEach(w=>w.classList.add('sheen')),'-=.25');
+    .add(()=>$$('.hero-copy.is-active .hero-title .gold-text').forEach(w=>w.classList.add('sheen')),'-=.25')
+    .to('.hero-copy.is-active .hero-sub',{ autoAlpha:1, y:0, duration: isMobile ? .45 : .65 },'-=.45')
+    .to('.hero-copy.is-active .hero-ctas',{ autoAlpha:1, y:0, duration: isMobile ? .45 : .65 },'-=.4');
   /* Hard fallback if the timeline is interrupted (Strict Mode / tab switch). */
   trackTimeout(() => {
-    gsap.set(['.hero-copy.is-active .hero-kicker','.hero-copy.is-active .hero-title .w'], {
+    gsap.set(['.hero-copy.is-active .hero-kicker','.hero-copy.is-active .hero-title .w','.hero-copy.is-active .hero-sub','.hero-copy.is-active .hero-ctas'], {
       autoAlpha: 1, y: 0, yPercent: 0, rotationX: 0, clearProps: 'transform'
     });
   }, isMobile ? 1600 : 2800);
@@ -308,7 +319,7 @@ function setActiveChapter(id) {
   document.body.dataset.chapter = id;
   navLinks.forEach((a) => {
     const href = a.getAttribute('href') || '';
-    const on = href === '#' + id;
+    const on = href === '#' + id || (id === 'home' && (href === '/' || href === '#home'));
     a.classList.toggle('active', on);
   });
 }
@@ -408,16 +419,8 @@ document.addEventListener('keydown',e=>{
     else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus();}}
 });
 
-/* ================= THEME TOGGLE ================= */
-applyTheme(resolveTheme(getStoredTheme()));
-const onThemeToggle = () => {
-  toggleTheme();
-  if (hasST) requestAnimationFrame(() => ScrollTrigger.refresh());
-};
-$$('[data-theme-toggle]').forEach((btn) => {
-  btn.addEventListener('click', onThemeToggle);
-  cleanups.push(() => btn.removeEventListener('click', onThemeToggle));
-});
+/* ================= THEME ================= */
+applyDarkTheme();
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
   const href=a.getAttribute('href'); e.preventDefault();
   if(href==='#')return;
@@ -430,7 +433,7 @@ $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
 
 /* ================= SECTION LINES + AMBIENT + REVEALS ================= */
 if (scrollAnim) {
-  $$('.section:not(#about),.cta-section').forEach(sec=>{
+  $$('.section,.cta-section').forEach(sec=>{
     const line=document.createElement('div'); line.className='sec-line'; line.setAttribute('aria-hidden','true'); line.innerHTML='<i></i><b></b>'; sec.prepend(line);
     /* Scrub lines are cheap on desktop; on phones use a one-shot reveal. */
     if (isMobile) {
@@ -457,181 +460,76 @@ if (scrollAnim) {
 
 /* ================= ABOUT ================= */
 const aboutSec = $('#about');
-const pillars = $$('.pillar');
-const pillarsRoot = $('.pillars');
-const pillarsLineFill = $('.pillars-line i');
+const aboutStage = $('.about-stage');
 const aboutVisual = $('.about-visual');
-const aboutImgPrimary = aboutVisual?.querySelector('[data-about-primary]');
-const aboutImgSecondary = aboutVisual?.querySelector('[data-about-secondary]');
-const ABOUT_TEAM_IMG = '/assets/about/team-group.jpg';
-const ABOUT_TEAM_ALT = 'Tecpify team collaborating around laptops in a conference room';
-let aboutActiveIndex = -1;
-let aboutPinnedIndex = null;
-let aboutImgFlip = false;
+const aboutImg = aboutVisual?.querySelector('.about-img');
 
-function setAboutImage(src, alt){
-  if (!aboutImgPrimary || !aboutImgSecondary || !src) return;
-  const shown = aboutImgFlip ? aboutImgSecondary : aboutImgPrimary;
-  const hidden = aboutImgFlip ? aboutImgPrimary : aboutImgSecondary;
-  if (shown.getAttribute('src') === src) {
-    if (alt != null && !shown.hasAttribute('aria-hidden')) shown.setAttribute('alt', alt);
-    return;
-  }
-  hidden.setAttribute('src', src);
-  if (alt != null) {
-    hidden.setAttribute('alt', alt);
-    hidden.removeAttribute('aria-hidden');
-    shown.setAttribute('aria-hidden', 'true');
-    shown.setAttribute('alt', '');
-  }
-  hidden.classList.add('is-shown');
-  shown.classList.remove('is-shown');
-  aboutImgFlip = !aboutImgFlip;
-}
-
-function lineProgressForIndex(index){
-  const n = pillars.length;
-  if (n <= 1) return 1;
-  return Math.max(0, Math.min(1, index / (n - 1)));
-}
-
-function setActivePillar(index, { syncImage = true, animateLine = true } = {}){
-  if (!pillars.length) return;
-  const i = Math.max(0, Math.min(pillars.length - 1, index));
-  aboutActiveIndex = i;
-  pillars.forEach((p, idx) => {
-    const on = idx === i;
-    p.classList.toggle('is-active', on);
-    p.classList.toggle('is-lit', idx <= i);
-    p.setAttribute('aria-selected', on ? 'true' : 'false');
-    p.tabIndex = on ? 0 : -1;
-  });
-  if (pillarsLineFill && animateLine) {
-    const target = lineProgressForIndex(i);
-    if (hasGSAP) {
-      gsap.to(pillarsLineFill, { scaleY: target, transformOrigin: 'top', duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
-    } else {
-      pillarsLineFill.style.transform = 'scaleY(' + target + ')';
-    }
-  }
+function revealAboutVisual(){
+  if (aboutImg && hasGSAP) gsap.set(aboutImg, { clearProps: 'transform' });
   aboutVisual?.classList.add('is-live');
-  if (!syncImage) return;
-  const active = pillars[i];
-  const src = active?.dataset?.aboutImg || ABOUT_TEAM_IMG;
-  const alt = active?.dataset?.aboutAlt || ABOUT_TEAM_ALT;
-  setAboutImage(src, alt);
 }
 
-if (pillars.length) {
-  const pinPillar = (index) => {
-    aboutPinnedIndex = index;
-    setActivePillar(index);
-    pillars.forEach((p) => window.clearTimeout(p._pinTimer));
-    pillars[index]._pinTimer = window.setTimeout(() => {
-      aboutPinnedIndex = null;
-    }, 1800);
-  };
-  pillars.forEach((pillar, index) => {
-    const onPick = () => pinPillar(index);
-    const onKey = (e) => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
-      e.preventDefault();
-      let next = index;
-      if (e.key === 'ArrowDown') next = Math.min(pillars.length - 1, index + 1);
-      if (e.key === 'ArrowUp') next = Math.max(0, index - 1);
-      if (e.key === 'Home') next = 0;
-      if (e.key === 'End') next = pillars.length - 1;
-      pinPillar(next);
-      pillars[next]?.focus();
-    };
-    pillar.addEventListener('click', onPick);
-    pillar.addEventListener('keydown', onKey);
-    cleanups.push(() => {
-      pillar.removeEventListener('click', onPick);
-      pillar.removeEventListener('keydown', onKey);
-      window.clearTimeout(pillar._pinTimer);
+if (aboutVisual && aboutImg) {
+  if (scrollAnim) {
+    gsap.set(aboutVisual, {
+      autoAlpha: 0,
+      y: isMobile ? 28 : 42,
+      clipPath: 'inset(12% 10% 12% 10%)',
     });
-  });
-}
+    gsap.set(aboutImg, { scale: 1.18, transformOrigin: 'center center' });
 
-if (scrollAnim && mm && aboutSec && pillarsRoot && pillars.length) {
-  const indexFromProgress = (p) => {
-    const n = pillars.length;
-    if (n <= 1) return 0;
-    const progress = Math.max(0, Math.min(1, p));
-    /* Equal dwell bands: 01 → 02 → 03, with a little early advance. */
-    let idx = 0;
-    for (let i = 1; i < n; i++) {
-      if (progress >= (i - 0.08) / n) idx = i;
-    }
-    if (progress >= 0.92) idx = n - 1;
-    return idx;
-  };
+    const aboutIntro = gsap.timeline({
+      scrollTrigger: {
+        trigger: aboutSec || aboutVisual,
+        start: 'top 74%',
+        once: true,
+      },
+      onComplete: revealAboutVisual,
+    });
+    aboutIntro
+      .to(aboutVisual, {
+        autoAlpha: 1,
+        y: 0,
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration: isMobile ? 0.9 : 1.2,
+        ease: 'power3.out',
+      })
+      .to(aboutImg, {
+        scale: 1.08,
+        duration: isMobile ? 1.05 : 1.45,
+        ease: 'power2.out',
+      }, 0);
 
-  const applyPillarProgress = (p, { syncImage = true } = {}) => {
-    /* Scroll always wins over click/keyboard temporary pin. */
-    if (aboutPinnedIndex != null) {
-      aboutPinnedIndex = null;
-      pillars.forEach((el) => window.clearTimeout(el._pinTimer));
-    }
-    const progress = Math.max(0, Math.min(1, p));
-    const idx = indexFromProgress(progress);
-    if (idx !== aboutActiveIndex) setActivePillar(idx, { animateLine: false, syncImage });
-    else {
-      pillars.forEach((el, i) => {
-        el.classList.toggle('is-lit', i <= idx);
-        el.classList.toggle('is-active', i === idx);
+    if (!isMobile && aboutStage) {
+      gsap.fromTo(aboutStage, { yPercent: 5 }, {
+        yPercent: -5,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: aboutSec || aboutStage,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1.15,
+        },
       });
     }
-    if (pillarsLineFill) gsap.set(pillarsLineFill, { scaleY: progress, transformOrigin: 'top' });
-  };
 
-  const buildAboutRail = (pin) => {
-    if (pillarsLineFill) gsap.set(pillarsLineFill, { scaleY: 0, transformOrigin: 'top' });
-    gsap.set(pillars, { autoAlpha: 1, y: 0, clearProps: 'transform' });
-    setActivePillar(0, { syncImage: false });
+    trackTimeout(() => {
+      if (!aboutVisual) return;
+      const r = aboutVisual.getBoundingClientRect();
+      const hidden = parseFloat(getComputedStyle(aboutVisual).opacity) < 0.05;
+      if (hidden && r.top < innerHeight && r.bottom > 0) {
+        gsap.set(aboutVisual, { autoAlpha: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+        revealAboutVisual();
+      }
+    }, 2800);
 
-    /*
-     * Desktop: pin About until 01→02→03 finish, then release upward.
-     * Mobile: longer scrub runway (stacked layout is taller than the viewport).
-     */
-    const st = ScrollTrigger.create({
-      trigger: aboutSec,
-      start: () => {
-        if (!pin) return 'top 72%';
-        const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h-scrolled')) || 72;
-        return 'top top+=' + Math.round(navH);
-      },
-      end: () => '+=' + Math.round(Math.max(
-        innerHeight * (pin ? 1.45 : 1.15),
-        pillars.length * (pin ? 420 : 360)
-      )),
-      pin,
-      pinSpacing: pin,
-      anticipatePin: pin ? 1 : 0,
-      scrub: 0.55,
-      invalidateOnRefresh: true,
-      onUpdate(self) { applyPillarProgress(self.progress); },
-      onRefresh(self) { applyPillarProgress(self.progress, { syncImage: false }); },
-      onEnter(self) { applyPillarProgress(self.progress); },
-      onEnterBack(self) { applyPillarProgress(self.progress); },
-      onLeave() { applyPillarProgress(1); },
-      onLeaveBack() { applyPillarProgress(0, { syncImage: false }); },
+    cleanups.push(() => {
+      aboutIntro.scrollTrigger?.kill();
+      aboutIntro.kill();
     });
-    requestAnimationFrame(() => applyPillarProgress(st.progress, { syncImage: false }));
-    return () => st.kill();
-  };
-
-  mm.add('(min-width: 900px)', () => buildAboutRail(true));
-  mm.add('(max-width: 899px)', () => buildAboutRail(false));
-} else {
-  /* No scroll animation — show all three highlighted. */
-  setActivePillar(pillars.length - 1);
-  if (pillarsLineFill) {
-    pillarsLineFill.style.transformOrigin = 'top';
-    pillarsLineFill.style.transform = 'scaleY(1)';
+  } else {
+    revealAboutVisual();
   }
-  aboutVisual?.classList.add('is-live');
 }
 
 /* ================= SERVICES ================= */
@@ -641,18 +539,18 @@ const padScene = (n) => String(n).padStart(2, '0');
 const setSvcActive = (i) => {
   svcCards.forEach((c, j) => c.classList.toggle('is-active', j === i));
   if (svcSceneIndex) {
-    svcSceneIndex.textContent = padScene(i + 1) + ' / ' + padScene(svcCards.length || 6);
+    svcSceneIndex.textContent = padScene(i + 1) + ' / ' + padScene(svcCards.length || 4);
   }
 };
 const svcStacked = () => svcSec.classList.contains('svc-stack') || svcSec.classList.contains('svc-lite');
 
 /* premium image lifecycle: reveal on load, graceful fallback to line art */
-$$('.svc-img').forEach((img, index)=>{
+$$('.svc-img').forEach((img)=>{
   const stage = img.closest('.svc-visual');
   if (!stage) return;
   const ready = ()=>{ if (img.naturalWidth > 0) stage.classList.add('img-ready'); };
-  /* Eager only the first card — lazy rest keeps mobile scroll lighter */
-  img.loading = index === 0 ? 'eager' : 'lazy';
+  /* Clip-path reveal hides the image box, so lazy loading can skip later cards. */
+  img.loading = 'eager';
   img.decoding = 'async';
   if (img.complete) ready();
   else {
@@ -1311,7 +1209,7 @@ if (hasST) {
     document.body.classList.remove('is-end-beat');
     if (hasGSAP) {
       // Clear leftover hide styles so React remounts don't keep opacity:0
-      $$('[data-reveal], .pillar, .svc-shell, .svc-visual, .work-info, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta, .cta-kicker, .cta-title, .cta-copy, .cta-buttons, #contactForm .field, #contactForm .form-submit').forEach((el) => {
+      $$('[data-reveal], .svc-shell, .svc-visual, .about-visual, .work-info, .svc-head, .svc-info h3, .svc-desc, .svc-feats, .svc-cta, .cta-kicker, .cta-title, .cta-copy, .cta-buttons, #contactForm .field, #contactForm .form-submit').forEach((el) => {
         gsap.killTweensOf(el);
         gsap.set(el, { clearProps: "opacity,visibility,transform" });
       });

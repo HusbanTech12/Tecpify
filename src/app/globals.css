@@ -1,5 +1,7 @@
 @import "lenis/dist/lenis.css";
 @import "../styles/qwen-theme.css";
+@import "../styles/inner-pages.css";
+@import "../styles/chat-widget.css";
 
 /* next/font CSS variable bridges into the Qwen theme tokens */
 :root {

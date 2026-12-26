@@ -13,11 +13,12 @@ const eslintConfig = defineConfig([
     "scripts/**",
   ]),
   {
-    files: ["src/lib/qwen-engine.ts", "src/components/qwen/QwenMarkup.tsx"],
+    files: ["src/lib/qwen-engine.ts", "src/components/qwen/QwenMarkup.tsx", "src/components/site/SiteChrome.tsx"],
     rules: {
       "@typescript-eslint/ban-ts-comment": "off",
       "react/no-unescaped-entities": "off",
       "@next/next/no-img-element": "off",
+      "@next/next/no-html-link-for-pages": "off",
       "@typescript-eslint/no-unused-vars": "off",
       "@typescript-eslint/no-unused-expressions": "off",
     },
